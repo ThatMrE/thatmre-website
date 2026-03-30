@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR. E — Musical Identity Package</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap');
+
+  :root {
+    --ego-gold: #D4A017;
+    --ego-glow: rgba(212, 160, 23, 0.4);
+    --agape-teal: #0D9B8C;
+    --agape-glow: rgba(13, 155, 140, 0.4);
+    --discern-white: #E8E4D9;
+    --discern-glow: rgba(232, 228, 217, 0.3);
+    --justice-red: #C41E3A;
+    --justice-glow: rgba(196, 30, 58, 0.4);
+    --bg-deep: #0A0A0C;
+    --bg-section: #0E0E12;
+    --text-primary: #E2DFD6;
+    --text-dim: #6B6860;
+    --active-color: var(--ego-gold);
+    --active-glow: var(--ego-glow);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--active-color) var(--bg-deep);
+  }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* ── AMBIENT BACKGROUND PARTICLES ── */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+  }
+
+  /* ── COLOR ACCENT LINE ── */
+  #accent-line {
+    position: fixed;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100vh;
+    background: linear-gradient(180deg, transparent, var(--active-color), transparent);
+    z-index: 100;
+    transition: background 1.2s ease;
+    filter: drop-shadow(0 0 8px var(--active-glow));
+  }
+
+  /* ── FACE INDICATOR ── */
+  #face-indicator {
+    position: fixed;
+    top: 50%;
+    right: 28px;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .face-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--text-dim);
+    transition: all 0.6s ease;
+    cursor: pointer;
+    position: relative;
+  }
+  .face-dot.active {
+    transform: scale(1.6);
+    border-color: var(--active-color);
+    background: var(--active-color);
+    box-shadow: 0 0 12px var(--active-glow);
+  }
+  .face-dot-label {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .face-dot:hover .face-dot-label { opacity: 1; }
+  .face-dot.active .face-dot-label { opacity: 1; color: var(--active-color); }
+
+  /* ── NAV ── */
+  #nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 200;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(10,10,12,0.95), transparent);
+    backdrop-filter: blur(6px);
+  }
+  #nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    color: var(--active-color);
+    transition: color 1.2s ease;
+  }
+  #nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+  #nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  #nav-links a:hover { color: var(--text-primary); }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #hero-mask-container {
+    position: relative;
+    width: 340px;
+    height: 420px;
+    margin-bottom: 40px;
+  }
+  #hero-title {
+    font-size: clamp(48px, 8vw, 96px);
+    letter-spacing: 0.2em;
+    text-align: center;
+    background: linear-gradient(135deg, var(--ego-gold), var(--text-primary), var(--agape-teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 8s ease-in-out infinite;
+    background-size: 300% 300%;
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  #hero-subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 12px;
+    text-align: center;
+  }
+  #scroll-cue {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: float 2s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+  #scroll-cue span {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ── SECTION LAYOUT ── */
+  .section {
+    min-height: 100vh;
+    padding: 120px 60px 80px;
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 48px);
+    margin-bottom: 48px;
+    position: relative;
+    display: inline-block;
+  }
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: var(--active-color);
+    transition: background 1.2s ease;
+  }
+
+  /* ── FACE CARDS ── */
+  .face-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    margin-top: 40px;
+  }
+  .face-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 2px;
+    padding: 40px 32px;
+    transition: all 0.5s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .face-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    transition: background 0.5s ease;
+  }
+  .face-card.ego::before { background: var(--ego-gold); }
+  .face-card.agape::before { background: var(--agape-teal); }
+  .face-card.discern::before { background: var(--discern-white); }
+  .face-card.justice::before { background: var(--justice-red); }
+
+  .face-card:hover {
+    background: rgba(255,255,255,0.04);
+    transform: translateY(-4px);
+  }
+  .face-card h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .face-card.ego h3 { color: var(--ego-gold); }
+  .face-card.agape h3 { color: var(--agape-teal); }
+  .face-card.discern h3 { color: var(--discern-white); }
+  .face-card.justice h3 { color: var(--justice-red); }
+
+  .face-card .face-direction {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+  .face-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+  .face-card .face-svg-container {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  /* ── TRACK LISTING ── */
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 40px;
+  }
+  .track {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 24px 20px;
+    background: rgba(255,255,255,0.015);
+    border-left: 3px solid transparent;
+    transition: all 0.4s ease;
+    cursor: default;
+  }
+  .track:hover {
+    background: rgba(255,255,255,0.035);
+  }
+  .track.ego-track { border-left-color: var(--ego-gold); }
+  .track.agape-track { border-left-color: var(--agape-teal); }
+  .track.discern-track { border-left-color: var(--discern-white); }
+  .track.justice-track { border-left-color: var(--justice-red); }
+
+  .track-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 24px;
+    color: var(--text-dim);
+  }
+  .track-info h4 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .track.ego-track .track-info h4 { color: var(--ego-gold); }
+  .track.agape-track .track-info h4 { color: var(--agape-teal); }
+  .track.discern-track .track-info h4 { color: var(--discern-white); }
+  .track.justice-track .track-info h4 { color: var(--justice-red); }
+
+  .track-info p {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .track-face {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ── PROSE BLOCKS ── */
+  .prose {
+    max-width: 720px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: rgba(226, 223, 214, 0.75);
+  }
+  .prose strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .prose-highlight {
+    color: var(--active-color);
+    transition: color 1.2s ease;
+  }
+
+  /* ── TWO COLUMN ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-top: 40px;
+  }
+  @media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+    .section { padding: 80px 24px 60px; }
+    #face-indicator { display: none; }
+    #nav { padding: 14px 20px; }
+    #nav-links { display: none; }
+  }
+
+  /* ── DETAIL LIST ── */
+  .detail-list {
+    margin-top: 24px;
+  }
+  .detail-item {
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .detail-item:last-child { border-bottom: none; }
+  .detail-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .detail-value {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  /* ── MERCH GRID ── */
+  .merch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .merch-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  .merch-item:hover {
+    background: rgba(255,255,255,0.04);
+    border-color: var(--active-color);
+  }
+  .merch-item h4 {
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  .merch-item p {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── VOCAL CHAIN ── */
+  .vocal-chain {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 32px;
+  }
+  .chain-card {
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.01);
+  }
+  .chain-card h4 {
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .chain-card.ego h4 { color: var(--ego-gold); }
+  .chain-card.agape h4 { color: var(--agape-teal); }
+  .chain-card.discern h4 { color: var(--discern-white); }
+  .chain-card.justice h4 { color: var(--justice-red); }
+  .chain-card p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ── PERFORMANCE TIMELINE ── */
+  .timeline {
+    position: relative;
+    margin-top: 40px;
+    padding-left: 40px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--ego-gold), var(--agape-teal), var(--discern-white), var(--justice-red));
+  }
+  .timeline-item {
+    padding: 20px 0;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 28px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--active-color);
+    box-shadow: 0 0 10px var(--active-glow);
+  }
+  .timeline-item h4 {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .timeline-item p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ── MYTHOLOGY QUOTE ── */
+  .myth-quote {
+    border-left: 2px solid var(--active-color);
+    padding: 20px 32px;
+    margin: 32px 0;
+    font-style: italic;
+    color: rgba(226, 223, 214, 0.6);
+    font-size: 16px;
+    transition: border-color 1.2s ease;
+  }
+
+  /* ── GLOW PULSE ── */
+  @keyframes glow-pulse {
+    0%, 100% { filter: drop-shadow(0 0 6px var(--active-glow)); }
+    50% { filter: drop-shadow(0 0 20px var(--active-glow)); }
+  }
+  .glow-active {
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  /* ── FOOTER ── */
+  #footer {
+    padding: 80px 60px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    margin-top: 80px;
+  }
+  #footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ── SVG GLOW FILTERS ── */
+  .svg-face {
+    transition: filter 0.5s ease;
+  }
+  .svg-face:hover {
+    filter: drop-shadow(0 0 20px var(--active-glow));
+  }
+
+  /* ── LOGO WORDMARK ── */
+  #logo-section {
+    display: flex;
+    justify-content: center;
+    margin: 60px 0;
+  }
+
+  /* Section transitions */
+  .section { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .section.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+<div id="accent-line"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div id="nav-logo">MR. E</div>
+  <ul id="nav-links">
+    <li><a href="#persona">Persona</a></li>
+    <li><a href="#tetrad">Tetrad</a></li>
+    <li><a href="#sonic">Sonic</a></li>
+    <li><a href="#visual">Visual</a></li>
+    <li><a href="#ep">EP</a></li>
+    <li><a href="#live">Live</a></li>
+    <li><a href="#mythology">Myth</a></li>
+    <li><a href="#merch">Artifacts</a></li>
+  </ul>
+</nav>
+
+<!-- FACE INDICATOR -->
+<div id="face-indicator">
+  <div class="face-dot active" data-face="ego" style="border-color: var(--ego-gold);">
+    <span class="face-dot-label">Ego</span>
+  </div>
+  <div class="face-dot" data-face="agape" style="border-color: var(--agape-teal);">
+    <span class="face-dot-label">Agape</span>
+  </div>
+  <div class="face-dot" data-face="discern" style="border-color: var(--discern-white);">
+    <span class="face-dot-label">Discernment</span>
+  </div>
+  <div class="face-dot" data-face="justice" style="border-color: var(--justice-red);">
+    <span class="face-dot-label">Justice</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section id="hero">
+  <div id="hero-mask-container">
+    <svg viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg" id="hero-mask-svg">
+      <defs>
+        <filter id="glow-gold">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feFlood flood-color="#D4A017" flood-opacity="0.6" result="color"/>
+          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-teal">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feFlood flood-color="#0D9B8C" flood-opacity="0.6" result="color"/>
+          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-white">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feFlood flood-color="#E8E4D9" flood-opacity="0.4" result="color"/>
+          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-red">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feFlood flood-color="#C41E3A" flood-opacity="0.6" result="color"/>
+          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <linearGradient id="mask-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#1a1a1e"/>
+          <stop offset="100%" style="stop-color:#0a0a0c"/>
+        </linearGradient>
+        <radialGradient id="bio-glow" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" style="stop-color:rgba(13,155,140,0.15)"/>
+          <stop offset="100%" style="stop-color:rgba(13,155,140,0)"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Ambient bio-glow -->
+      <ellipse cx="170" cy="210" rx="180" ry="220" fill="url(#bio-glow)">
+        <animate attributeName="rx" values="180;190;180" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="ry" values="220;230;220" dur="4s" repeatCount="indefinite"/>
+      </ellipse>
+
+      <!-- Central mask silhouette — THE TETRAD -->
+      <g id="tetrad-hero" transform="translate(170,200)">
+        <!-- Base form — dark silhouette -->
+        <path d="M0,-140 C50,-140 80,-120 90,-80 C100,-40 95,0 90,40 C85,80 70,110 50,130 C30,150 10,155 0,160 C-10,155 -30,150 -50,130 C-70,110 -85,80 -90,40 C-95,0 -100,-40 -90,-80 C-80,-120 -50,-140 0,-140Z" fill="#111114" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+        <!-- EGO traces — gold circuit lines (forward face) -->
+        <g filter="url(#glow-gold)" class="face-ego-traces" opacity="0.8">
+          <path d="M-30,-100 L-45,-60 L-40,-20" fill="none" stroke="#D4A017" stroke-width="1" stroke-dasharray="2,4"/>
+          <path d="M30,-100 L45,-60 L40,-20" fill="none" stroke="#D4A017" stroke-width="1" stroke-dasharray="2,4"/>
+          <!-- Wide open left eye -->
+          <ellipse cx="-28" cy="-50" rx="16" ry="12" fill="none" stroke="#D4A017" stroke-width="1.2"/>
+          <circle cx="-28" cy="-50" r="5" fill="#D4A017" opacity="0.8"/>
+          <!-- Narrowed right eye -->
+          <ellipse cx="28" cy="-50" rx="16" ry="7" fill="none" stroke="#D4A017" stroke-width="1.2"/>
+          <circle cx="28" cy="-50" r="4" fill="#D4A017" opacity="0.6"/>
+          <!-- Angular jaw line -->
+          <path d="M-50,20 L-30,80 L0,100 L30,80 L50,20" fill="none" stroke="#D4A017" stroke-width="0.8" opacity="0.5"/>
+        </g>
+
+        <!-- AGAPE hints — teal bioluminescent veins (right side) -->
+        <g class="face-agape-traces" opacity="0.3">
+          <path d="M60,-40 C70,-20 75,10 70,40 C65,70 55,90 40,110" fill="none" stroke="#0D9B8C" stroke-width="1.5" stroke-linecap="round">
+            <animate attributeName="opacity" values="0.2;0.6;0.2" dur="3s" repeatCount="indefinite"/>
+          </path>
+          <path d="M50,-60 C62,-35 65,0 60,30" fill="none" stroke="#0D9B8C" stroke-width="0.8" stroke-linecap="round">
+            <animate attributeName="opacity" values="0.3;0.7;0.3" dur="4s" repeatCount="indefinite"/>
+          </path>
+        </g>
+
+        <!-- DISCERNMENT hints — geometric grid (left side) -->
+        <g class="face-discern-traces" opacity="0.2">
+          <path d="M-60,-40 L-70,-10 L-65,20 L-55,50" fill="none" stroke="#E8E4D9" stroke-width="0.5" stroke-dasharray="1,3"/>
+          <circle cx="-55" cy="-30" r="12" fill="none" stroke="#E8E4D9" stroke-width="0.3"/>
+          <circle cx="-55" cy="-30" r="8" fill="none" stroke="#E8E4D9" stroke-width="0.3"/>
+          <circle cx="-55" cy="-30" r="4" fill="none" stroke="#E8E4D9" stroke-width="0.3"/>
+        </g>
+
+        <!-- JUSTICE hint — red line at back (barely visible from front) -->
+        <g class="face-justice-traces" opacity="0.15">
+          <line x1="0" y1="-120" x2="0" y2="-80" stroke="#C41E3A" stroke-width="1"/>
+          <line x1="-15" y1="-95" x2="15" y2="-95" stroke="#C41E3A" stroke-width="1"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <h1 id="hero-title">MR. E</h1>
+  <p id="hero-subtitle">Musical Identity Package &mdash; BIOFORM Operator</p>
+  <div id="scroll-cue">
+    <svg width="16" height="24" viewBox="0 0 16 24" fill="none"><path d="M8 4 L8 16 M4 12 L8 16 L12 12" stroke="var(--text-dim)" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Enter</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 1. THE PERSONA ═══════════════════════════════ -->
+<section class="section" id="persona" data-face="ego">
+  <div class="section-number">01 &mdash; Persona</div>
+  <h2 class="section-title">The Persona &mdash; MR. E</h2>
+  <div class="two-col">
+    <div class="prose">
+      <p><strong>The name is the first deception.</strong> Mr. E. Mystery. You never fully see who is behind the mask. You never fully understand what genre you're in. The name is a question that refuses its own answer &mdash; and then raps about protein folding over a ska beat while you're still processing.</p>
+      <p style="margin-top:20px;">Mr. E is an <span class="prose-highlight">operator of living instruments</span>, a conductor of evolutionary algorithms, a translator between biological signal and sonic chaos. Performer, DJ, producer, rapper, punk vocalist, psytrance architect, DnB surgeon. The human interface between computational biology and the mosh pit.</p>
+      <p style="margin-top:20px;">Where other performers pick a lane, Mr. E demolishes the lanes. Ska horns collide with 170 BPM breakbeats. Psytrance builds dissolve into punk breakdowns. And through it all, the comedic rap &mdash; scientifically literate, absurdist, devastatingly sharp. Punchlines about CRISPR, the FDA, cell cultures, venture capital, and the inherent comedy of being a bag of proteins with ambitions. The humor is the secret weapon: it makes the heavy science accessible and the activism unforgettable.</p>
+      <p style="margin-top:20px;">And the mask &mdash; the mask is everything.</p>
+    </div>
+    <div>
+      <div class="detail-list">
+        <div class="detail-item">
+          <div class="detail-label">Real Name</div>
+          <div class="detail-value">Elliot Roth</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Role</div>
+          <div class="detail-value">Lead Operator / Performer, BIOFORM</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Genre</div>
+          <div class="detail-value">Evolutionary Electronics &mdash; Ska / Punk / Psytrance / Drum &amp; Bass / Comedic Science Rap</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Costume</div>
+          <div class="detail-value">Visceral Cartography Collection</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Installation</div>
+          <div class="detail-value">BIOFORM &mdash; Living Computational Art</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Visual Signature</div>
+          <div class="detail-value">Dark silhouette, bioluminescent glow, the Tetrad mask is the only defined feature</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Operating Modes</div>
+          <div class="detail-value">Ego / Agape / Discernment / Justice</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Philosophy</div>
+          <div class="detail-value">The performer is the interface; the biology is the instrument; the audience is the culture medium</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 2. THE TETRAD ═══════════════════════════════ -->
+<section class="section" id="tetrad" data-face="ego">
+  <div class="section-number">02 &mdash; The Tetrad</div>
+  <h2 class="section-title">The Four-Face Mask</h2>
+  <div class="prose" style="margin-bottom: 24px;">
+    <p>One mask. Four faces. Like a protein with four binding sites, each activating a different cellular response. The Tetrad is not four separate masks &mdash; it is a single living artifact, grown from mycelium substrate and circuit-embedded resin, that rotates during performance to present the face that matches Mr. E's current mode of engagement. A biological Janus for a world that demands more than two perspectives.</p>
+  </div>
+
+  <div class="face-grid">
+    <!-- FACE 1: EGO -->
+    <div class="face-card ego">
+      <div class="face-svg-container">
+        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
+          <defs>
+            <filter id="ego-glow-sm">
+              <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#D4A017" flood-opacity="0.5" result="c"/>
+              <feComposite in="c" in2="b" operator="in" result="s"/>
+              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g transform="translate(100,130)" filter="url(#ego-glow-sm)">
+            <!-- Angular face outline -->
+            <path d="M0,-100 L45,-85 L60,-50 L55,-10 L50,30 L35,70 L15,95 L0,100 L-15,95 L-35,70 L-50,30 L-55,-10 L-60,-50 L-45,-85 Z" fill="#151517" stroke="#D4A017" stroke-width="1"/>
+            <!-- Chrome metallic sheen -->
+            <path d="M0,-100 L45,-85 L60,-50 L55,-10 L0,5 L-55,-10 L-60,-50 L-45,-85 Z" fill="rgba(212,160,23,0.05)" stroke="none"/>
+            <!-- Circuit traces from temples -->
+            <path d="M-45,-85 L-48,-60 L-42,-30 L-38,0 L-35,30" fill="none" stroke="#D4A017" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.7"/>
+            <path d="M45,-85 L48,-60 L42,-30 L38,0 L35,30" fill="none" stroke="#D4A017" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.7"/>
+            <!-- Forehead circuit nodes -->
+            <circle cx="-20" cy="-75" r="2" fill="#D4A017" opacity="0.6"/>
+            <circle cx="20" cy="-75" r="2" fill="#D4A017" opacity="0.6"/>
+            <circle cx="0" cy="-82" r="2.5" fill="#D4A017" opacity="0.8"/>
+            <!-- LEFT EYE — wide open (ambition) -->
+            <ellipse cx="-22" cy="-40" rx="15" ry="11" fill="none" stroke="#D4A017" stroke-width="1.2"/>
+            <circle cx="-22" cy="-40" r="6" fill="#D4A017" opacity="0.9"/>
+            <circle cx="-22" cy="-40" r="3" fill="#151517"/>
+            <!-- RIGHT EYE — narrowed (calculation) -->
+            <ellipse cx="22" cy="-40" rx="15" ry="6" fill="none" stroke="#D4A017" stroke-width="1.2"/>
+            <circle cx="22" cy="-40" r="4" fill="#D4A017" opacity="0.7"/>
+            <circle cx="22" cy="-40" r="2" fill="#151517"/>
+            <!-- Nose ridge — sharp angular -->
+            <path d="M0,-30 L-4,0 L0,15 L4,0 Z" fill="none" stroke="#D4A017" stroke-width="0.6" opacity="0.5"/>
+            <!-- Jaw — angular authority -->
+            <path d="M-50,30 L-30,70 L0,85 L30,70 L50,30" fill="none" stroke="#D4A017" stroke-width="0.8" opacity="0.4"/>
+            <!-- Mouth — firm line -->
+            <path d="M-15,40 L0,44 L15,40" fill="none" stroke="#D4A017" stroke-width="1" opacity="0.6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="face-direction">Forward / Default Position</div>
+      <h3>EGO</h3>
+      <p>Angular, sharp features with a metallic chrome finish. One eye open wide with ambition, the other narrowed in calculation. Circuit traces run from the temples down to the jawline like neural pathways etched in gold. This is the drive to create, to dominate, to skank until the stage breaks. When Ego faces the audience, the music becomes <strong>ska-punk</strong> &mdash; skanking rhythms, distorted guitar energy, horn stabs, and rapid-fire comedic rap. Operation Ivy meets The Specials through a biopunk filter. Clever, fast, intricate wordplay about biology, the absurdity of VC funding, and what happens when you CRISPR the wrong gene on a Friday afternoon.</p>
+    </div>
+
+    <!-- FACE 2: AGAPE -->
+    <div class="face-card agape">
+      <div class="face-svg-container">
+        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
+          <defs>
+            <filter id="agape-glow-sm">
+              <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#0D9B8C" flood-opacity="0.5" result="c"/>
+              <feComposite in="c" in2="b" operator="in" result="s"/>
+              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g transform="translate(100,130)" filter="url(#agape-glow-sm)">
+            <!-- Organic curved face -->
+            <path d="M0,-95 C35,-95 55,-75 60,-45 C65,-15 62,20 55,50 C48,75 30,90 15,98 C5,103 -5,103 -15,98 C-30,90 -48,75 -55,50 C-62,20 -65,-15 -60,-45 C-55,-75 -35,-95 0,-95Z" fill="#111114" stroke="#0D9B8C" stroke-width="1"/>
+            <!-- Mycelium/bark texture lines -->
+            <path d="M-40,-60 C-30,-40 -25,-10 -30,20 C-35,50 -25,70 -15,85" fill="none" stroke="#0D9B8C" stroke-width="0.6" opacity="0.4"/>
+            <path d="M40,-60 C30,-40 25,-10 30,20 C35,50 25,70 15,85" fill="none" stroke="#0D9B8C" stroke-width="0.6" opacity="0.4"/>
+            <path d="M-20,-70 C-15,-50 -18,-20 -15,10" fill="none" stroke="#0D9B8C" stroke-width="0.4" opacity="0.3"/>
+            <path d="M20,-70 C15,-50 18,-20 15,10" fill="none" stroke="#0D9B8C" stroke-width="0.4" opacity="0.3"/>
+            <!-- Bioluminescent veins pulsing -->
+            <path d="M-35,-50 C-25,-30 -20,0 -25,30 C-30,55 -20,75 -10,90" fill="none" stroke="#0D9B8C" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+              <animate attributeName="opacity" values="0.4;0.9;0.4" dur="3s" repeatCount="indefinite"/>
+            </path>
+            <path d="M35,-50 C25,-30 20,0 25,30 C30,55 20,75 10,90" fill="none" stroke="#0D9B8C" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+              <animate attributeName="opacity" values="0.5;1;0.5" dur="3.5s" repeatCount="indefinite"/>
+            </path>
+            <!-- Eyes — closed/serene -->
+            <path d="M-30,-35 C-25,-30 -18,-30 -12,-35" fill="none" stroke="#0D9B8C" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M12,-35 C18,-30 25,-30 30,-35" fill="none" stroke="#0D9B8C" stroke-width="1.2" stroke-linecap="round"/>
+            <!-- Gentle serene mouth -->
+            <path d="M-12,40 C-6,46 6,46 12,40" fill="none" stroke="#0D9B8C" stroke-width="0.8" opacity="0.5"/>
+            <!-- Forehead organic branching -->
+            <path d="M0,-90 C-5,-75 -10,-65 -20,-60" fill="none" stroke="#0D9B8C" stroke-width="0.5" opacity="0.5"/>
+            <path d="M0,-90 C5,-75 10,-65 20,-60" fill="none" stroke="#0D9B8C" stroke-width="0.5" opacity="0.5"/>
+            <path d="M0,-90 C0,-75 0,-65 0,-55" fill="none" stroke="#0D9B8C" stroke-width="0.5" opacity="0.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="face-direction">Right Side</div>
+      <h3>AGAPE</h3>
+      <p>Soft, organic curves with a living texture &mdash; the surface of mycelium networks and ancient bark. Both eyes closed or half-lidded in serene connection. Bioluminescent veins pulse slowly through the surface like a circulatory system made visible. When Agape turns to the audience, the music becomes <strong>psytrance</strong> &mdash; 140+ BPM hypnotic patterns, evolving textures, transcendent builds that dissolve the ego (ironic, given the face it follows). Communal, ritualistic, the dance floor as organism. Minimal vocals. The audience becomes the culture medium.</p>
+    </div>
+
+    <!-- FACE 3: DISCERNMENT -->
+    <div class="face-card discern">
+      <div class="face-svg-container">
+        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
+          <defs>
+            <filter id="discern-glow-sm">
+              <feGaussianBlur stdDeviation="2.5" result="b"/><feFlood flood-color="#E8E4D9" flood-opacity="0.35" result="c"/>
+              <feComposite in="c" in2="b" operator="in" result="s"/>
+              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g transform="translate(100,130)" filter="url(#discern-glow-sm)">
+            <!-- Geometric precision face -->
+            <path d="M0,-98 L42,-82 L58,-48 L55,-8 L48,32 L32,68 L12,92 L0,98 L-12,92 L-32,68 L-48,32 L-55,-8 L-58,-48 L-42,-82 Z" fill="#111114" stroke="#E8E4D9" stroke-width="0.8"/>
+            <!-- Grid/measurement lines -->
+            <line x1="-55" y1="0" x2="55" y2="0" stroke="#E8E4D9" stroke-width="0.3" opacity="0.3"/>
+            <line x1="0" y1="-95" x2="0" y2="95" stroke="#E8E4D9" stroke-width="0.3" opacity="0.3"/>
+            <line x1="-45" y1="-40" x2="45" y2="-40" stroke="#E8E4D9" stroke-width="0.2" opacity="0.2"/>
+            <line x1="-40" y1="35" x2="40" y2="35" stroke="#E8E4D9" stroke-width="0.2" opacity="0.2"/>
+            <!-- Right eye — compound/faceted (insect-like) -->
+            <g transform="translate(22,-38)">
+              <polygon points="0,-10 9,-5 9,5 0,10 -9,5 -9,-5" fill="none" stroke="#E8E4D9" stroke-width="0.8"/>
+              <polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="none" stroke="#E8E4D9" stroke-width="0.6"/>
+              <circle cx="0" cy="0" r="2" fill="#E8E4D9" opacity="0.8"/>
+              <!-- Facets -->
+              <line x1="0" y1="-10" x2="0" y2="-6" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+              <line x1="9" y1="-5" x2="5" y2="-3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+              <line x1="9" y1="5" x2="5" y2="3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+              <line x1="0" y1="10" x2="0" y2="6" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+              <line x1="-9" y1="5" x2="-5" y2="3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+              <line x1="-9" y1="-5" x2="-5" y2="-3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+            </g>
+            <!-- Left eye — focused analytical -->
+            <ellipse cx="-22" cy="-38" rx="11" ry="8" fill="none" stroke="#E8E4D9" stroke-width="0.8"/>
+            <circle cx="-22" cy="-38" r="4" fill="#E8E4D9" opacity="0.6"/>
+            <circle cx="-22" cy="-38" r="1.5" fill="#111114"/>
+            <!-- Cross-hairs on left eye -->
+            <line x1="-33" y1="-38" x2="-11" y2="-38" stroke="#E8E4D9" stroke-width="0.3" opacity="0.4"/>
+            <line x1="-22" y1="-48" x2="-22" y2="-28" stroke="#E8E4D9" stroke-width="0.3" opacity="0.4"/>
+            <!-- Head tilted expression — asymmetric brow -->
+            <line x1="-33" y1="-52" x2="-12" y2="-50" stroke="#E8E4D9" stroke-width="0.8" opacity="0.6"/>
+            <line x1="12" y1="-52" x2="33" y2="-48" stroke="#E8E4D9" stroke-width="0.8" opacity="0.6"/>
+            <!-- Minimal mouth — precise -->
+            <line x1="-10" y1="42" x2="10" y2="42" stroke="#E8E4D9" stroke-width="0.6" opacity="0.5"/>
+            <!-- UV-reactive measurement marks -->
+            <g opacity="0.3">
+              <line x1="-50" y1="-60" x2="-46" y2="-60" stroke="#E8E4D9" stroke-width="0.5"/>
+              <line x1="-50" y1="-40" x2="-46" y2="-40" stroke="#E8E4D9" stroke-width="0.5"/>
+              <line x1="-50" y1="-20" x2="-46" y2="-20" stroke="#E8E4D9" stroke-width="0.5"/>
+              <line x1="-50" y1="0" x2="-46" y2="0" stroke="#E8E4D9" stroke-width="0.5"/>
+              <line x1="-50" y1="20" x2="-46" y2="20" stroke="#E8E4D9" stroke-width="0.5"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="face-direction">Left Side</div>
+      <h3>DISCERNMENT</h3>
+      <p>Geometric precision incarnate. One eye is a compound lens &mdash; insect-like, faceted, seeing in spectra invisible to the rest of us. The expression is one of intense, slightly tilted focus. Grid lines and measurement markings are etched into the surface like a scientific instrument calibrated to reality itself. UV-reactive lines glow under stage light. When Discernment faces forward, the music becomes <strong>drum and bass</strong> &mdash; 170+ BPM precision, complex breakbeats, surgical bass design. Liquid DnB for contemplative analysis, neurofunk for when the data gets intense. The most technically demanding genre for the most analytically demanding face. Clever spoken word and forensic rap bars dissect the scientific method over Amen breaks.</p>
+    </div>
+
+    <!-- FACE 4: JUSTICE -->
+    <div class="face-card justice">
+      <div class="face-svg-container">
+        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
+          <defs>
+            <filter id="justice-glow-sm">
+              <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#C41E3A" flood-opacity="0.5" result="c"/>
+              <feComposite in="c" in2="b" operator="in" result="s"/>
+              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g transform="translate(100,130)" filter="url(#justice-glow-sm)">
+            <!-- Split symmetry face — half organic / half mechanical -->
+            <path d="M0,-95 C35,-95 55,-70 58,-40 C62,-10 58,25 50,55 C42,80 25,95 10,100 L0,102 L-10,100 C-25,95 -42,80 -50,55 C-58,25 -62,-10 -58,-40 C-55,-70 -35,-95 0,-95Z" fill="#111114" stroke="#C41E3A" stroke-width="1"/>
+            <!-- LEFT HALF — Organic (living tissue) -->
+            <clipPath id="left-half"><rect x="-65" y="-100" width="65" height="210"/></clipPath>
+            <g clip-path="url(#left-half)">
+              <path d="M-20,-70 C-25,-50 -30,-20 -28,10 C-26,40 -20,60 -10,80" fill="none" stroke="#C41E3A" stroke-width="0.8" opacity="0.5"/>
+              <path d="M-35,-55 C-38,-30 -40,0 -35,30" fill="none" stroke="#C41E3A" stroke-width="0.5" opacity="0.4"/>
+              <!-- Organic eye -->
+              <ellipse cx="-22" cy="-35" rx="13" ry="10" fill="none" stroke="#C41E3A" stroke-width="1"/>
+              <circle cx="-22" cy="-35" r="5" fill="#C41E3A" opacity="0.8"/>
+            </g>
+            <!-- RIGHT HALF — Mechanical -->
+            <clipPath id="right-half"><rect x="0" y="-100" width="65" height="210"/></clipPath>
+            <g clip-path="url(#right-half)">
+              <line x1="10" y1="-70" x2="10" y2="70" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
+              <line x1="25" y1="-60" x2="25" y2="60" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
+              <line x1="40" y1="-45" x2="40" y2="45" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
+              <!-- Mechanical eye -->
+              <rect x="12" y="-45" width="22" height="18" rx="2" fill="none" stroke="#C41E3A" stroke-width="1"/>
+              <circle cx="23" cy="-36" r="4" fill="#C41E3A" opacity="0.7"/>
+              <line x1="15" y1="-36" x2="31" y2="-36" stroke="#C41E3A" stroke-width="0.3" opacity="0.4"/>
+              <line x1="23" y1="-43" x2="23" y2="-29" stroke="#C41E3A" stroke-width="0.3" opacity="0.4"/>
+            </g>
+            <!-- Center split line -->
+            <line x1="0" y1="-95" x2="0" y2="100" stroke="#C41E3A" stroke-width="1.5" opacity="0.6"/>
+            <!-- OPEN MOUTH — speaking/declaring -->
+            <ellipse cx="0" cy="50" rx="18" ry="14" fill="#0a0a0c" stroke="#C41E3A" stroke-width="1"/>
+            <ellipse cx="0" cy="50" rx="12" ry="8" fill="none" stroke="#C41E3A" stroke-width="0.5" opacity="0.5"/>
+            <!-- Scales/balance on forehead -->
+            <g transform="translate(0,-78)">
+              <line x1="-18" y1="0" x2="18" y2="0" stroke="#C41E3A" stroke-width="1"/>
+              <line x1="0" y1="-10" x2="0" y2="5" stroke="#C41E3A" stroke-width="1"/>
+              <circle cx="0" cy="-10" r="2" fill="#C41E3A"/>
+              <!-- Left scale pan -->
+              <path d="M-18,0 L-22,8 L-14,8 Z" fill="none" stroke="#C41E3A" stroke-width="0.8"/>
+              <!-- Right scale pan -->
+              <path d="M18,0 L14,8 L22,8 Z" fill="none" stroke="#C41E3A" stroke-width="0.8"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="face-direction">Back / Revealed at Climax</div>
+      <h3>JUSTICE</h3>
+      <p>The most dramatic face. Split down the center &mdash; half organic living tissue, half cold mechanical precision. The mouth is open, mid-declaration, mid-speech. Scales of balance are integrated into the forehead like a biological crown. This face stays hidden at the back of the mask until the climax of every performance. When Justice finally turns to face the audience, <strong>all genres collide</strong> &mdash; ska horns over DnB breaks, punk vocals over psytrance builds, comedic rap bars dropping truth bombs about biological rights. This is where Mr. E's full range is unleashed. The raw unprocessed voice breaks through everything. The BFF anthem. The moment the comedy stops and the conviction starts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 3. SONIC IDENTITY ═══════════════════════════════ -->
+<section class="section" id="sonic" data-face="agape">
+  <div class="section-number">03 &mdash; Sonic Identity</div>
+  <h2 class="section-title">Evolutionary Electronics</h2>
+  <div class="two-col">
+    <div>
+      <div class="prose">
+        <p><strong>Genre: Evolutionary Electronics.</strong> A genre Mr. E defines by detonating it into existence. Ska, punk, psytrance, drum and bass, and intricate comedic rap &mdash; all fed through the biopunk filter of living computational systems. Nobody else is doing this because nobody else has the four faces required to do it.</p>
+        <p style="margin-top:20px;"><strong>The architecture is layered:</strong></p>
+        <p style="margin-top:12px;"><span class="prose-highlight">Base Layer</span> &mdash; Generative algorithms that evolve in real-time, mutating between ska upstrokes and psytrance arpeggios depending on which face is forward. The system undergoes selection pressure based on audience energy.</p>
+        <p style="margin-top:12px;"><span class="prose-highlight">Biological Layer</span> &mdash; Plant bioelectricity translated into control voltage. Fermentation rhythms from active cultures. Algae density modulation creating timbral shifts. Living signal feeding the machines.</p>
+        <p style="margin-top:12px;"><span class="prose-highlight">Human Layer</span> &mdash; Mr. E's voice. Rapping, singing, shouting, whispering. Each face has its own genre, its own energy, its own relationship to the audience. The comedic rap is the connective tissue &mdash; MF DOOM's wordplay meets Weird Al's commitment to the bit meets a PhD in synthetic biology.</p>
+      </div>
+      <div style="margin-top:32px;">
+        <div class="detail-label" style="margin-bottom:12px;">Reference Points</div>
+        <p style="font-size:14px; color: var(--text-dim);">Operation Ivy &bull; The Specials &bull; Infected Mushroom &bull; Noisia &bull; MF DOOM &bull; Aphex Twin &bull; Bjork &bull; Skinny Puppy &bull; Weird Al &bull; Reel Big Fish &bull; Pendulum &bull; Shpongle</p>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="detail-label" style="margin-bottom:12px;">The Comedy Element</div>
+        <p style="font-size:14px; color: var(--text-dim);">Mr. E is <em>funny</em>. Scientifically literate, absurdist, devastatingly sharp. Punchlines about CRISPR, protein folding, biological rights, the FDA, cell cultures, and the inherent comedy of being sentient meat. The humor makes the heavy science accessible and the activism memorable. Every crowd leaves both laughing and radicalized.</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:14px; letter-spacing:0.1em; margin-bottom:24px; color: var(--text-dim);">SONIC MODE PER FACE</h3>
+      <div class="vocal-chain">
+        <div class="chain-card ego">
+          <h4>EGO &mdash; Ska-Punk + Comedic Rap</h4>
+          <p>Skanking rhythms, distorted guitar energy, horn stabs. The vocals are rapid-fire comedic rap with punk aggression &mdash; clever wordplay about founding biotech startups, the absurdity of venture capital, and what happens when your cell culture achieves sentience at 3am. Voice processed through mild distortion and a short slap-back delay. The crowd skank-pits.</p>
+        </div>
+        <div class="chain-card agape">
+          <h4>AGAPE &mdash; Psytrance</h4>
+          <p>140+ BPM hypnotic patterns, evolving acid lines, transcendent 16-bar builds. Minimal vocals &mdash; when they appear, processed through shimmer reverb and granular delay into an ethereal wash. The communal, ritualistic mode. Ego-dissolving (ironic, given it follows the Ego face). The dance floor becomes a single organism.</p>
+        </div>
+        <div class="chain-card discern">
+          <h4>DISCERNMENT &mdash; Drum &amp; Bass</h4>
+          <p>170+ BPM precision. Complex breakbeats, surgical bass design. Liquid DnB for contemplative moments, neurofunk when the analysis gets intense. Vocals processed through a vocoder locked to the break rhythm &mdash; clinical, precise spoken word dissecting the scientific method. Every syllable quantized to the Amen.</p>
+        </div>
+        <div class="chain-card justice">
+          <h4>JUSTICE &mdash; The Convergence</h4>
+          <p>All genres collide. Ska horns over DnB breaks. Punk vocals over psytrance builds. Comedic rap bars dropping truth bombs. And then: raw. Unprocessed. Dry. The only time the audience hears the real voice of Elliot Roth. No effects, no hide-behind. Maximum impact through maximum vulnerability. The human, unmasked.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 4. VISUAL IDENTITY ═══════════════════════════════ -->
+<section class="section" id="visual" data-face="discern">
+  <div class="section-number">04 &mdash; Visual Identity</div>
+  <h2 class="section-title">Visual System</h2>
+
+  <!-- LOGO / WORDMARK -->
+  <div id="logo-section">
+    <svg viewBox="0 0 480 120" width="480" height="120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glitch-1">
+          <feOffset dx="2" dy="0" in="SourceGraphic" result="r"/>
+          <feOffset dx="-2" dy="0" in="SourceGraphic" result="b"/>
+          <feFlood flood-color="#D4A017" flood-opacity="0.4" result="rc"/>
+          <feFlood flood-color="#0D9B8C" flood-opacity="0.3" result="bc"/>
+          <feComposite in="rc" in2="r" operator="in" result="rr"/>
+          <feComposite in="bc" in2="b" operator="in" result="bb"/>
+          <feMerge>
+            <feMergeNode in="rr"/>
+            <feMergeNode in="bb"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- Glitched MR. E wordmark -->
+      <g filter="url(#glitch-1)">
+        <text x="240" y="72" text-anchor="middle" font-family="Space Mono, monospace" font-size="64" font-weight="700" fill="#E2DFD6" letter-spacing="0.2em">MR. E</text>
+      </g>
+      <!-- Fragment lines -->
+      <line x1="80" y1="50" x2="120" y2="50" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+      <line x1="360" y1="65" x2="410" y2="65" stroke="#C41E3A" stroke-width="1" opacity="0.3"/>
+      <line x1="150" y1="80" x2="180" y2="80" stroke="#0D9B8C" stroke-width="1" opacity="0.4"/>
+      <!-- Scan line -->
+      <rect x="0" y="55" width="480" height="1" fill="#E8E4D9" opacity="0.06"/>
+      <rect x="0" y="70" width="480" height="1" fill="#E8E4D9" opacity="0.04"/>
+      <!-- Subtitle -->
+      <text x="240" y="105" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#6B6860" letter-spacing="0.5em">BIOFORM OPERATOR</text>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3 style="font-size:14px; letter-spacing:0.1em; margin-bottom:20px; color: var(--text-dim);">COLOR SYSTEM</h3>
+      <div class="detail-list">
+        <div class="detail-item" style="display:flex; align-items:center; gap:16px;">
+          <div style="width:32px; height:32px; background:#D4A017; border-radius:1px; box-shadow: 0 0 12px rgba(212,160,23,0.4);"></div>
+          <div>
+            <div class="detail-label">Ego &mdash; Electric Gold</div>
+            <div class="detail-value">#D4A017</div>
+          </div>
+        </div>
+        <div class="detail-item" style="display:flex; align-items:center; gap:16px;">
+          <div style="width:32px; height:32px; background:#0D9B8C; border-radius:1px; box-shadow: 0 0 12px rgba(13,155,140,0.4);"></div>
+          <div>
+            <div class="detail-label">Agape &mdash; Deep Teal</div>
+            <div class="detail-value">#0D9B8C</div>
+          </div>
+        </div>
+        <div class="detail-item" style="display:flex; align-items:center; gap:16px;">
+          <div style="width:32px; height:32px; background:#E8E4D9; border-radius:1px; box-shadow: 0 0 12px rgba(232,228,217,0.3);"></div>
+          <div>
+            <div class="detail-label">Discernment &mdash; Bone White</div>
+            <div class="detail-value">#E8E4D9</div>
+          </div>
+        </div>
+        <div class="detail-item" style="display:flex; align-items:center; gap:16px;">
+          <div style="width:32px; height:32px; background:#C41E3A; border-radius:1px; box-shadow: 0 0 12px rgba(196,30,58,0.4);"></div>
+          <div>
+            <div class="detail-label">Justice &mdash; Arterial Red</div>
+            <div class="detail-value">#C41E3A</div>
+          </div>
+        </div>
+        <div class="detail-item" style="display:flex; align-items:center; gap:16px;">
+          <div style="width:32px; height:32px; background:#0A0A0C; border:1px solid rgba(255,255,255,0.1); border-radius:1px;"></div>
+          <div>
+            <div class="detail-label">Void &mdash; Background</div>
+            <div class="detail-value">#0A0A0C</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:14px; letter-spacing:0.1em; margin-bottom:20px; color: var(--text-dim);">PHOTOGRAPHY &amp; SOCIAL</h3>
+      <div class="prose">
+        <p><strong>Photography direction:</strong> Always silhouetted. The mask is the only illuminated element. The body dissolves into darkness. Mr. E exists only as a mask floating in bioluminescent glow. No full-body shots. No behind-the-scenes. The mystery is the brand.</p>
+        <p style="margin-top:16px;"><strong>Social media aesthetic:</strong> Dark, cryptic, minimal. Each face has its own visual treatment for posts:</p>
+        <p style="margin-top:12px;"><span style="color:var(--ego-gold);">Ego posts</span> &mdash; Bold text, gold accents, aggressive typography, album teasers, confrontational statements.</p>
+        <p style="margin-top:8px;"><span style="color:var(--agape-teal);">Agape posts</span> &mdash; Soft gradients, organic textures, long-form captions about connection, healing, symbiosis imagery.</p>
+        <p style="margin-top:8px;"><span style="color:var(--discern-white);">Discernment posts</span> &mdash; Data visualizations, microscopy stills, clinical white-on-black, research citations, minimal text.</p>
+        <p style="margin-top:8px;"><span style="color:var(--justice-red);">Justice posts</span> &mdash; The rarest. Only for BFF messaging. Arterial red. Urgent. Calls to action. Never decorative.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 5. DEBUT EP ═══════════════════════════════ -->
+<section class="section" id="ep" data-face="ego">
+  <div class="section-number">05 &mdash; Debut EP</div>
+  <h2 class="section-title">TETRAD</h2>
+  <div class="prose" style="margin-bottom:16px;">
+    <p>Four tracks. Four faces. Four genres. Each track composed from the perspective of a single face, using that face's sonic mode, its color palette, and its mode of engagement with the living system. The EP is a rotation of the mask in album form &mdash; ska-punk to psytrance to DnB to the convergence where everything detonates.</p>
+  </div>
+
+  <div class="track-list">
+    <div class="track ego-track">
+      <div class="track-num">01</div>
+      <div class="track-info">
+        <h4>"PRIME MOVER"</h4>
+        <p>Breakneck ska-punk opener with rapid-fire comedic rap verses about founding biotech companies and the absurdity of venture capital. Horn stabs punctuate punchlines about pipetting at midnight, pitching algae biofuels to people who think photosynthesis is a band, and the evolutionary algorithm in full compete mode. The skanking rhythm is generated by living systems. The crowd is moving before the first verse ends.</p>
+      </div>
+      <div class="track-face">Ego / Ska-Punk</div>
+    </div>
+    <div class="track agape-track">
+      <div class="track-num">02</div>
+      <div class="track-info">
+        <h4>"SYMBIOGENESIS"</h4>
+        <p>Eight-minute psytrance journey. 142 BPM. Minimal vocals &mdash; just breath, texture, and one repeated phrase processed into oblivion. Plant bioelectricity and fermentation rhythms feed the acid line. The build takes four minutes. The drop dissolves everything. Organisms in harmony. The dance floor becomes a biofilm &mdash; individual cells moving as one. Ego death on the dance floor.</p>
+      </div>
+      <div class="track-face">Agape / Psytrance</div>
+    </div>
+    <div class="track discern-track">
+      <div class="track-num">03</div>
+      <div class="track-info">
+        <h4>"OBSERVATION BIAS"</h4>
+        <p>Liquid-to-neuro DnB transition piece. Opens with contemplative liquid drums and clever spoken word dissecting the scientific method &mdash; observation, hypothesis, the moment you realize your control group is more interesting than your experiment. Midway through, the neurofunk kicks in: filthy reese bass, complex breakbeats, vocoded bars about p-values and publication bias. Every sound is measured. Every Amen break is intentional.</p>
+      </div>
+      <div class="track-face">Discernment / DnB</div>
+    </div>
+    <div class="track justice-track">
+      <div class="track-num">04</div>
+      <div class="track-info">
+        <h4>"ARTICLE ONE"</h4>
+        <p>The anthem. The genre-shifting epic. Builds from silence through all four styles &mdash; a ska guitar upstroke, a psytrance arpeggio, a DnB break &mdash; layering until everything collides. Comedic rap bars drop truth bombs about biological rights, then the comedy stops. The effects cut. The raw, unprocessed voice of Elliot Roth declares what must be declared. Every living system has rights. Every organism deserves protection. The mask comes off metaphorically. Walls shake.</p>
+      </div>
+      <div class="track-face">Justice / All Genres</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 6. LIVE PERFORMANCE ═══════════════════════════════ -->
+<section class="section" id="live" data-face="agape">
+  <div class="section-number">06 &mdash; Live Performance</div>
+  <h2 class="section-title">Performance Identity</h2>
+  <div class="two-col">
+    <div>
+      <h3 style="font-size:14px; letter-spacing:0.1em; margin-bottom:20px; color: var(--text-dim);">MASK ROTATION PROTOCOL</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <h4 style="color:var(--ego-gold);">Opening &mdash; EGO Forward</h4>
+          <p>The set begins with the Ego face. Mr. E enters from darkness, the gold circuit traces the only visible element. Ska-punk erupts &mdash; skanking rhythms, horn stabs, rapid-fire comedic rap. The crowd is laughing and moshing simultaneously. The algorithm competes. The punchlines land.</p>
+        </div>
+        <div class="timeline-item">
+          <h4 style="color:var(--agape-teal);">Transition 1 &mdash; Rotation to AGAPE</h4>
+          <p>The mask slowly rotates rightward. The gold fades. Teal bioluminescence emerges. The ska rhythms morph into 140+ BPM psytrance. The audience shifts from skanking to trance-dancing. Mr. E's movement vocabulary goes from punk-angular to fluid, ritualistic. The jokes stop. The journey begins.</p>
+        </div>
+        <div class="timeline-item">
+          <h4 style="color:var(--discern-white);">Transition 2 &mdash; Rotation to DISCERNMENT</h4>
+          <p>Counter-rotation leftward. The compound eye catches stage light. Microscopy projections activate. The psytrance dissolves into liquid DnB at 174 BPM &mdash; then hardens into neurofunk. Complex breakbeats, surgical bass. Mr. E delivers precision spoken word over Amen breaks. The crowd headnods. The data is beautiful.</p>
+        </div>
+        <div class="timeline-item">
+          <h4 style="color:var(--justice-red);">The Climax &mdash; JUSTICE Revealed</h4>
+          <p>The defining moment. Mr. E turns fully around. The back face &mdash; Justice &mdash; faces the audience for the first time. The red arterial glow floods the stage. All genres collide: ska horns over DnB breaks, punk energy over psytrance builds. Comedic bars land truth bombs. Then everything cuts. The voice is raw, unprocessed. The real Elliot. This is the moment every show builds toward.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:14px; letter-spacing:0.1em; margin-bottom:20px; color: var(--text-dim);">LIGHTING STATES</h3>
+      <div class="detail-list">
+        <div class="detail-item">
+          <div class="detail-label" style="color:var(--ego-gold);">Ego Lighting &mdash; Ska-Punk Mode</div>
+          <div class="detail-value">Harsh front spots, gold gel, sharp shadows. Strobe on the offbeat (it's ska, after all). The audience squints and skank-pits. The stage is a basement show that got out of hand.</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label" style="color:var(--agape-teal);">Agape Lighting &mdash; Psytrance Mode</div>
+          <div class="detail-value">Diffused teal wash, no hard edges. Bioluminescent UV strips at floor level. Fog machine at maximum. Laser arrays synced to the 140+ BPM pulse. The stage becomes a primordial rave.</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label" style="color:var(--discern-white);">Discernment Lighting &mdash; DnB Mode</div>
+          <div class="detail-value">Single cold white overhead spot. Grid projection on floor and walls. Strobe locked to the breakbeat. Surgical precision at 174 BPM. The stage is a laboratory with a sound system.</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label" style="color:var(--justice-red);">Justice Lighting &mdash; Convergence Mode</div>
+          <div class="detail-value">Total darkness &mdash; then arterial red floods everything. All previous lighting states collide: gold strobes, teal lasers, white grids, all at once, then RED. No subtlety. Binary: chaos, then clarity. The stage is an artery.</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:14px; letter-spacing:0.1em; margin-top:40px; margin-bottom:20px; color: var(--text-dim);">BIOFORM INTERACTION</h3>
+      <div class="prose">
+        <p>Mr. E is the lead operator but BIOFORM is an ensemble. The other operators manage the living systems &mdash; the bioreactors, the plant interfaces, the fermentation monitors. Mr. E never touches the biology directly during performance. The mask is the interface. The other operators are the translators. The audience sees only Mr. E and the living installation; the operators are shadows, technicians of the sacred.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 7. MYTHOLOGY ═══════════════════════════════ -->
+<section class="section" id="mythology" data-face="justice">
+  <div class="section-number">07 &mdash; Mythology</div>
+  <h2 class="section-title">The Mythology of MR. E</h2>
+  <div class="prose">
+    <div class="myth-quote">"The mask was grown, not made. It took three years in a mycelium substrate chamber, threaded with conductive filaments, before it opened its first eye."</div>
+    <p><strong>The Origin.</strong> Mr. E did not decide to become. Mr. E emerged. The way a phenotype emerges from selective pressure &mdash; not designed, but inevitable given the conditions. Elliot Roth had spent years operating at the intersection of biology and technology: founding Spira, building communities at Cellsius, advising ventures at Deep Science Ventures, witnessing the unprotected frontier of biological rights. Four experiences that left four imprints. Four faces that demanded expression.</p>
+    <p style="margin-top:20px;">The mask itself is a living artifact. Grown in a mycelium substrate chamber over months, threaded with conductive biological filaments. It is not worn &mdash; it is <em>interfaced</em>. The four faces were not sculpted; they were cultivated. Each face activated by a different experience:</p>
+    <p style="margin-top:20px;"><span style="color:var(--ego-gold);">EGO</span> was activated by founding Spira &mdash; the drive to build, to compete, to push an organism into commercial viability against impossible odds.</p>
+    <p style="margin-top:12px;"><span style="color:var(--agape-teal);">AGAPE</span> was activated by community building at Cellsius &mdash; the recognition that isolated systems die, that connection is the fundamental biological imperative.</p>
+    <p style="margin-top:12px;"><span style="color:var(--discern-white);">DISCERNMENT</span> was activated by Deep Science Ventures &mdash; the discipline of seeing through noise to signal, of evaluating systems with the compound eye of the scientist.</p>
+    <p style="margin-top:12px;"><span style="color:var(--justice-red);">JUSTICE</span> was activated by witnessing biological rights violations &mdash; the moment when observation becomes insufficient and advocacy becomes mandatory.</p>
+
+    <div class="myth-quote" style="margin-top:40px;">"Mr. E appears unannounced. That is the protocol."</div>
+    <p style="margin-top:20px;"><strong>The Crow's Nest.</strong> Mr. E appears at The Crow's Nest without warning. No billing, no announcement. The lights shift. The mask emerges from the dark. Regular patrons know the signs &mdash; the bioluminescent glow starting behind the bar, the fermentation monitors ticking up, the sudden smell of ozone and growth medium. Mr. E does not perform at The Crow's Nest. Mr. E <em>manifests</em> there.</p>
+    <p style="margin-top:20px;"><strong>Biological Frontier Foundation.</strong> Mr. E is the cultural arm of BFF. Where the Foundation operates in legal and policy spaces, Mr. E operates in the space of feeling, of experience, of the visceral understanding that every living system has inherent rights. The Justice face is BFF's public voice in its most emotionally concentrated form. Every performance is, in the end, an act of advocacy.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 8. MERCH & ARTIFACTS ═══════════════════════════════ -->
+<section class="section" id="merch" data-face="ego">
+  <div class="section-number">08 &mdash; Physical Artifacts</div>
+  <h2 class="section-title">Merch &amp; Artifacts</h2>
+  <div class="prose" style="margin-bottom:16px;">
+    <p>Every physical object extends the mythology. Nothing is merely merchandise &mdash; each item is an artifact from the BIOFORM universe, carrying the energy of a specific face.</p>
+  </div>
+  <div class="merch-grid">
+    <div class="merch-item">
+      <div style="font-size:36px; margin-bottom:16px; color:var(--ego-gold);">&#9670;</div>
+      <h4>The Tetrad &mdash; Desk Sculpture</h4>
+      <p>Miniature four-face mask replica in resin and mycelium composite. Each face hand-finished. Rotates on a magnetic base. Limited edition, numbered.</p>
+    </div>
+    <div class="merch-item">
+      <div style="font-size:36px; margin-bottom:16px;">&#9733;</div>
+      <h4>Face Enamel Pins</h4>
+      <p>Collect all four. Each pin rendered in its face's color with glow-in-dark enamel. Ego (gold), Agape (teal), Discernment (white), Justice (red). Sold individually or as a set.</p>
+    </div>
+    <div class="merch-item">
+      <div style="font-size:36px; margin-bottom:16px; color:var(--text-dim);">&#9632;</div>
+      <h4>Face Print T-Shirts</h4>
+      <p>Four designs. Each shirt features a single face SVG on the chest, printed with metallic or UV-reactive ink on black heavyweight cotton. No logos, no text &mdash; just the face.</p>
+    </div>
+    <div class="merch-item">
+      <div style="font-size:36px; margin-bottom:16px; color:var(--justice-red);">&#9830;</div>
+      <h4>The Mask &mdash; Art Object</h4>
+      <p>Full-scale mask replica. Grown from actual mycelium substrate with embedded conductive elements. Each is unique. Sold as a numbered art piece with certificate of cultivation. Extremely limited.</p>
+    </div>
+    <div class="merch-item">
+      <div style="font-size:36px; margin-bottom:16px; color:var(--agape-teal);">&#8734;</div>
+      <h4>TETRAD EP &mdash; Physical</h4>
+      <p>Custom packaging: a four-panel fold-out, each panel displaying one face. Inner sleeve grown from seed paper &mdash; plant it after listening. USB drive embedded in mycelium casing contains lossless audio + stems.</p>
+    </div>
+    <div class="merch-item">
+      <div style="font-size:36px; margin-bottom:16px; color:var(--discern-white);">&#8942;</div>
+      <h4>Observation Notebook</h4>
+      <p>Grid-ruled pages with Discernment face watermark. Measurement markings on every page edge. For the scientist-fan. Data is beautiful.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div id="footer">
+  <svg viewBox="0 0 200 40" width="120" height="24" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px;">
+    <text x="100" y="24" text-anchor="middle" font-family="Space Mono, monospace" font-size="18" font-weight="700" fill="#6B6860" letter-spacing="0.2em">MR. E</text>
+  </svg>
+  <p>BIOFORM &bull; Evolutionary Electronics &bull; The Tetrad</p>
+  <p style="margin-top:8px; opacity:0.5;">Musical Identity Package &mdash; Elliot Roth &mdash; 2026</p>
+</div>
+
+<!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
+<script>
+(function() {
+  // ── PARTICLE CANVAS ──
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const faceColors = {
+    ego: [212, 160, 23],
+    agape: [13, 155, 140],
+    discern: [232, 228, 217],
+    justice: [196, 30, 58]
+  };
+  let currentFace = 'ego';
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function createParticle() {
+    const c = faceColors[currentFace];
+    return {
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2 + 0.5,
+      speedX: (Math.random() - 0.5) * 0.3,
+      speedY: (Math.random() - 0.5) * 0.3,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: c,
+      life: Math.random() * 200 + 100
+    };
+  }
+
+  for (let i = 0; i < 60; i++) particles.push(createParticle());
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const targetColor = faceColors[currentFace];
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.life--;
+      // Lerp color
+      p.color = p.color.map((v, idx) => v + (targetColor[idx] - v) * 0.02);
+      if (p.life <= 0 || p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
+        particles[i] = createParticle();
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${Math.round(p.color[0])},${Math.round(p.color[1])},${Math.round(p.color[2])},${p.opacity})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // ── SCROLL-TRIGGERED COLOR TRANSITIONS ──
+  const faceConfigs = {
+    ego: { color: '#D4A017', glow: 'rgba(212,160,23,0.4)' },
+    agape: { color: '#0D9B8C', glow: 'rgba(13,155,140,0.4)' },
+    discern: { color: '#E8E4D9', glow: 'rgba(232,228,217,0.3)' },
+    justice: { color: '#C41E3A', glow: 'rgba(196,30,58,0.4)' }
+  };
+
+  const sections = document.querySelectorAll('.section');
+  const accentLine = document.getElementById('accent-line');
+  const navLogo = document.getElementById('nav-logo');
+  const dots = document.querySelectorAll('.face-dot');
+
+  function setActiveFace(face) {
+    if (face === currentFace) return;
+    currentFace = face;
+    const cfg = faceConfigs[face];
+    document.documentElement.style.setProperty('--active-color', cfg.color);
+    document.documentElement.style.setProperty('--active-glow', cfg.glow);
+    navLogo.style.color = cfg.color;
+    dots.forEach(d => {
+      d.classList.toggle('active', d.dataset.face === face);
+    });
+  }
+
+  // ── INTERSECTION OBSERVER FOR SECTIONS ──
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const face = entry.target.dataset.face;
+        if (face) setActiveFace(face);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => sectionObserver.observe(s));
+
+  // ── DOT CLICK NAV ──
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      const face = dot.dataset.face;
+      // Find first section with this face
+      const target = document.querySelector(`.section[data-face="${face}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ── HERO MASK HOVER INTERACTIVITY ──
+  const heroMask = document.getElementById('hero-mask-svg');
+  if (heroMask) {
+    const egoTraces = heroMask.querySelector('.face-ego-traces');
+    const agapeTraces = heroMask.querySelector('.face-agape-traces');
+    const discernTraces = heroMask.querySelector('.face-discern-traces');
+    const justiceTraces = heroMask.querySelector('.face-justice-traces');
+
+    heroMask.addEventListener('mousemove', (e) => {
+      const rect = heroMask.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+
+      // Shift trace visibility based on cursor position
+      if (egoTraces) egoTraces.style.opacity = Math.max(0.3, 1 - Math.abs(x - 0.5) * 2);
+      if (agapeTraces) agapeTraces.style.opacity = Math.min(0.8, x * 1.2);
+      if (discernTraces) discernTraces.style.opacity = Math.min(0.8, (1 - x) * 1.2);
+      if (justiceTraces) justiceTraces.style.opacity = Math.min(0.6, y * 0.8);
+    });
+
+    heroMask.addEventListener('mouseleave', () => {
+      if (egoTraces) egoTraces.style.opacity = '0.8';
+      if (agapeTraces) agapeTraces.style.opacity = '0.3';
+      if (discernTraces) discernTraces.style.opacity = '0.2';
+      if (justiceTraces) justiceTraces.style.opacity = '0.15';
+    });
+  }
+
+  // ── SCROLL CUE FADE ──
+  const scrollCue = document.getElementById('scroll-cue');
+  window.addEventListener('scroll', () => {
+    if (scrollCue) {
+      const fade = Math.max(0, 1 - window.scrollY / 300);
+      scrollCue.style.opacity = fade;
+    }
+  }, { passive: true });
+
+})();
+</script>
+</body>
+</html>
