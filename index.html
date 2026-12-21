@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MR. E — Musical Identity Package</title>
+<meta name="description" content="Musical identity of MR. E (Elliot Roth): the four-face Tetrad and Evolutionary Electronics — ska-punk, psytrance, drum and bass, and comedic science rap.">
+<link rel="canonical" href="https://thatmre.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MR. E">
+<meta property="og:title" content="MR. E — Musical Identity Package">
+<meta property="og:description" content="Musical identity of MR. E (Elliot Roth): the four-face Tetrad and Evolutionary Electronics — ska-punk, psytrance, drum and bass, and comedic science rap.">
+<meta property="og:url" content="https://thatmre.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MR. E — Musical Identity Package">
+<meta name="twitter:description" content="Musical identity of MR. E (Elliot Roth): the four-face Tetrad and Evolutionary Electronics — ska-punk, psytrance, drum and bass, and comedic science rap.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap');
 
@@ -14,12 +25,13 @@
     --agape-glow: rgba(13, 155, 140, 0.4);
     --discern-white: #E8E4D9;
     --discern-glow: rgba(232, 228, 217, 0.3);
-    --justice-red: #C41E3A;
-    --justice-glow: rgba(196, 30, 58, 0.4);
+    /* Interface red is lighter than the #C41E3A brand swatch so small labels clear WCAG AA. */
+    --justice-red: #F25362;
+    --justice-glow: rgba(242, 83, 98, 0.4);
     --bg-deep: #0A0A0C;
     --bg-section: #0E0E12;
     --text-primary: #E2DFD6;
-    --text-dim: #6B6860;
+    --text-dim: #A39E94;
     --active-color: var(--ego-gold);
     --active-glow: var(--ego-glow);
   }
@@ -564,6 +576,18 @@
   /* Section transitions */
   .section { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
   .section.visible { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .section {
+      opacity: 1;
+      transform: none;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1048,7 +1072,7 @@
       <rect x="0" y="55" width="480" height="1" fill="#E8E4D9" opacity="0.06"/>
       <rect x="0" y="70" width="480" height="1" fill="#E8E4D9" opacity="0.04"/>
       <!-- Subtitle -->
-      <text x="240" y="105" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#6B6860" letter-spacing="0.5em">BIOFORM OPERATOR</text>
+      <text x="240" y="105" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#A39E94" letter-spacing="0.5em">BIOFORM OPERATOR</text>
     </svg>
   </div>
 
@@ -1269,15 +1293,20 @@
 <!-- FOOTER -->
 <div id="footer">
   <svg viewBox="0 0 200 40" width="120" height="24" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px;">
-    <text x="100" y="24" text-anchor="middle" font-family="Space Mono, monospace" font-size="18" font-weight="700" fill="#6B6860" letter-spacing="0.2em">MR. E</text>
+    <text x="100" y="24" text-anchor="middle" font-family="Space Mono, monospace" font-size="18" font-weight="700" fill="#A39E94" letter-spacing="0.2em">MR. E</text>
   </svg>
   <p>BIOFORM &bull; Evolutionary Electronics &bull; The Tetrad</p>
-  <p style="margin-top:8px; opacity:0.5;">Musical Identity Package &mdash; Elliot Roth &mdash; 2026</p>
+  <p style="margin-top:8px;">Musical Identity Package &mdash; Elliot Roth &mdash; 2026</p>
 </div>
 
 <!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
 <script>
 (function() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    document.querySelectorAll('animate').forEach((node) => node.remove());
+  }
+
   // ── PARTICLE CANVAS ──
   const canvas = document.getElementById('particle-canvas');
   const ctx = canvas.getContext('2d');
@@ -1286,7 +1315,7 @@
     ego: [212, 160, 23],
     agape: [13, 155, 140],
     discern: [232, 228, 217],
-    justice: [196, 30, 58]
+    justice: [242, 83, 98]
   };
   let currentFace = 'ego';
 
@@ -1334,14 +1363,14 @@
     }
     requestAnimationFrame(animateParticles);
   }
-  animateParticles();
+  if (!reduceMotion) animateParticles();
 
   // ── SCROLL-TRIGGERED COLOR TRANSITIONS ──
   const faceConfigs = {
     ego: { color: '#D4A017', glow: 'rgba(212,160,23,0.4)' },
     agape: { color: '#0D9B8C', glow: 'rgba(13,155,140,0.4)' },
     discern: { color: '#E8E4D9', glow: 'rgba(232,228,217,0.3)' },
-    justice: { color: '#C41E3A', glow: 'rgba(196,30,58,0.4)' }
+    justice: { color: '#F25362', glow: 'rgba(242,83,98,0.4)' }
   };
 
   const sections = document.querySelectorAll('.section');
@@ -1380,7 +1409,7 @@
       const face = dot.dataset.face;
       // Find first section with this face
       const target = document.querySelector(`.section[data-face="${face}"]`);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
+      if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   });
 
