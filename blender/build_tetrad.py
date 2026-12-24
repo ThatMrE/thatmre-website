@@ -7,7 +7,7 @@ wrapped onto one side of the head as glowing tubes.
 Open the result:      blender blender/tetrad.blend
 Rebuild the .blend:   blender -b -P blender/build_tetrad.py
 Rebuild and render:   blender -b -P blender/build_tetrad.py -- --render OUT_DIR
-                      (add --frames 36 --samples 96 --size 480x600 to change the defaults)
+                      (add --frames 72 --samples 64 --size 420x525 to change the defaults)
 
 It also runs without the Blender app, with the bpy module from PyPI:
     python blender/build_tetrad.py --render OUT_DIR
@@ -292,9 +292,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--render', metavar='OUT_DIR', help='render every frame as OUT_DIR/tetrad_NN.png')
     parser.add_argument('--only', type=int, nargs='*', help='render just these frame numbers')
-    parser.add_argument('--frames', type=int, default=36)
-    parser.add_argument('--samples', type=int, default=96)
-    parser.add_argument('--size', default='480x600')
+    parser.add_argument('--frames', type=int, default=72)
+    parser.add_argument('--samples', type=int, default=64)
+    parser.add_argument('--size', default='420x525')
     parser.add_argument('--no-save', action='store_true', help='do not write tetrad.blend')
     args = parser.parse_args(argv)
 

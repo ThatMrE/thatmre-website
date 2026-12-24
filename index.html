@@ -172,6 +172,7 @@
     overflow: hidden;
   }
   #hero-title {
+    line-height: 1.15;
     font-size: clamp(48px, 8vw, 96px);
     letter-spacing: 0.2em;
     text-align: center;
@@ -224,15 +225,16 @@
   body.code-view #code-pre { color: rgba(226, 223, 214, 0.75); }
   body.code-view #code-backdrop { opacity: 1 !important; }
   body.code-view #particle-canvas { opacity: 0.9; }
-  body.code-view #hero > *:not(#hero-head),
+  body.code-view #hero > *:not(#hero-stage),
+  body.code-view #persona-ring,
   body.code-view .section,
   body.code-view #footer { opacity: 0.06; pointer-events: none; }
   body.code-view #hero-head { opacity: 0.35; }
 
-  /* ── THE TETRAD HEAD (Blender turntable sprite, 6 x 6 frames) ── */
+  /* ── THE TETRAD HEAD (Blender turntable sprite, 12 x 6 frames) ── */
   .tetrad-head {
     aspect-ratio: 4 / 5;
-    background: url('/assets/tetrad-turntable.webp') 0 0 / 600% 600% no-repeat;
+    background: url('/assets/tetrad-turntable.webp') 0 0 / 1200% 600% no-repeat;
     filter: drop-shadow(0 0 16px var(--active-glow));
     transition: filter 1.2s ease, opacity 0.6s ease;
     flex: none;
@@ -248,15 +250,39 @@
     outline: 2px solid var(--active-color);
     outline-offset: 4px;
   }
-  #hero-head { height: min(420px, 48vh); margin-bottom: 28px; }
+  #hero { padding-bottom: 84px; }
+  #hero-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 900px;
+    margin-bottom: 26px;
+  }
+  #hero-head { height: min(400px, 43vh); will-change: transform; }
+  #persona-ring { position: relative; width: 100%; height: 18px; margin-top: 4px; }
+  #persona-ring span {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
   #hero-hint {
     font-family: 'Space Mono', monospace;
     font-size: 10px;
     letter-spacing: 0.25em;
     text-transform: uppercase;
     color: var(--text-dim);
-    margin-top: 22px;
+    margin-top: 10px;
     padding: 0 24px;
+    opacity: 0.7;
     text-align: center;
   }
   .cta {
@@ -334,8 +360,9 @@
   #deck .deck-turn { padding: 9px 12px; font-size: 14px; line-height: 1; }
   body #footer { padding-bottom: 130px; }
   @media (max-width: 800px) {
-    #hero-head { height: min(360px, 40vh); margin-bottom: 16px; }
-    #hero-hint { letter-spacing: 0.12em; margin-bottom: 64px; }
+    #hero-stage { margin-bottom: 14px; }
+    #hero-head { height: min(340px, 36vh); }
+    #hero { padding-bottom: 64px; }
     #deck { bottom: 8px; gap: 6px; padding: 6px 8px; }
     #deck-head { height: 40px; }
     #deck-info { min-width: 0; flex: 1; overflow: hidden; }
@@ -741,13 +768,22 @@
 
 <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
 <section id="hero">
-  <div class="tetrad-head" id="hero-head" data-live tabindex="0" role="slider"
-       aria-label="The Tetrad mask. Turn it to change the music." aria-orientation="horizontal"
-       aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Ego, ska-punk"></div>
+  <div id="hero-stage">
+    <div class="tetrad-head" id="hero-head" data-live tabindex="0" role="slider"
+         aria-label="The Tetrad mask. Turn it to change the music." aria-orientation="horizontal"
+         aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Ego, ska-punk"></div>
+    <!-- Persona names ride round with their faces -->
+    <div id="persona-ring" aria-hidden="true">
+      <span style="color: var(--ego-gold);">Ego</span>
+      <span style="color: var(--agape-teal);">Agape</span>
+      <span style="color: var(--justice-red);">Justice</span>
+      <span style="color: var(--discern-white);">Discernment</span>
+    </div>
+    <p id="hero-hint">Drag or flick to turn the mask</p>
+  </div>
   <h1 id="hero-title">MR. E</h1>
   <p id="hero-subtitle">Musical Identity Package &mdash; BIOFORM Operator</p>
   <button class="cta" id="hero-play" type="button">Start the sound</button>
-  <p id="hero-hint">Drag the mask to turn it. Each face plays its own pattern.</p>
 </section>
 
 <!-- ═══════════════════════════════ 1. THE PERSONA ═══════════════════════════════ -->
@@ -1599,86 +1635,142 @@ $: n("0 ~ 4 ~ ~ 2 ~ 7").scale("F4:minor")
   }
   if (!reduceMotion) drawFrame();
 
-  // ── THE HEAD: 36 Blender frames in a 6 x 6 sprite, 9 frames per face ──
-  const FRAMES = 36, PER_FACE = 9, COLS = 6;
+  // ── THE HEAD: 72 Blender frames (5 degrees apart) in a 12 x 6 sprite, 18 frames per face ──
+  const FRAMES = 72, PER_FACE = 18, COLS = 12, ROWS = 6;
   const heads = document.querySelectorAll('.tetrad-head[data-live]');
-  let angle = 0;        // in frames, unbounded
-  let targetAngle = 0;
+  const personaLabels = document.querySelectorAll('#persona-ring span');
+  const mod = (n, m) => ((n % m) + m) % m;
+  let angle = 0;        // where the mask is turned to, in frames, unbounded
+  let targetAngle = 0;  // the face it is settling on
+  let velocity = 0;
+  let look = 0, lookTarget = 0;   // extra turn towards the cursor, in frames
+  let tilt = 0, tiltTarget = 0;   // nod towards the cursor, in degrees
   let dragging = false;
-  let turning = false;
+  let running = false;
   let shownFrame = -1;
 
   function framePosition(frame) {
-    return `${(frame % COLS) * 20}% ${Math.floor(frame / COLS) * 20}%`;
+    return `${(frame % COLS) * 100 / (COLS - 1)}% ${Math.floor(frame / COLS) * 100 / (ROWS - 1)}%`;
   }
   document.querySelectorAll('.face-still').forEach((el) => {
     el.style.backgroundPosition = framePosition(FACE_ORDER.indexOf(el.dataset.face) * PER_FACE);
   });
 
   function paintHead() {
-    const frame = ((Math.round(angle) % FRAMES) + FRAMES) % FRAMES;
-    if (frame === shownFrame) return;
-    shownFrame = frame;
-    const pos = framePosition(frame);
-    heads.forEach((head) => { head.style.backgroundPosition = pos; });
+    const shown = angle + look;
+    const frame = mod(Math.round(shown), FRAMES);
+    if (frame !== shownFrame) {
+      shownFrame = frame;
+      const pos = framePosition(frame);
+      heads.forEach((head) => { head.style.backgroundPosition = pos; });
+    }
+    heroHead.style.transform = `rotateX(${tilt.toFixed(2)}deg)`;
+    // Each persona's name sits under its face and swings round with it.
+    const radius = heroHead.clientWidth * 0.72;
+    personaLabels.forEach((label, i) => {
+      const a = (i * PER_FACE - shown) * (2 * Math.PI / FRAMES);
+      const facing = Math.max(0, Math.cos(a));
+      label.style.opacity = Math.pow(facing, 0.6).toFixed(3);
+      label.style.transform =
+        `translateX(-50%) translateX(${(Math.sin(a) * radius).toFixed(1)}px) scale(${(0.72 + 0.28 * facing).toFixed(3)})`;
+    });
   }
 
-  function turnLoop() {
+  function headLoop() {
     if (!dragging) {
-      const delta = targetAngle - angle;
-      angle = Math.abs(delta) < 0.05 ? targetAngle : angle + delta * 0.16;
+      // A spring pulls the mask onto the nearest face and lets it overshoot a little, like a cube layer clicking home.
+      velocity = (velocity + (targetAngle - angle) * 0.09) * 0.74;
+      angle += velocity;
+      if (Math.abs(targetAngle - angle) < 0.02 && Math.abs(velocity) < 0.02) {
+        angle = targetAngle;
+        velocity = 0;
+      }
     }
+    look += (lookTarget - look) * 0.12;
+    tilt += (tiltTarget - tilt) * 0.12;
     paintHead();
-    if (dragging || angle !== targetAngle) {
-      requestAnimationFrame(turnLoop);
+    const still = !dragging && angle === targetAngle &&
+      Math.abs(lookTarget - look) < 0.01 && Math.abs(tiltTarget - tilt) < 0.01;
+    if (still) {
+      running = false;
     } else {
-      turning = false;
+      requestAnimationFrame(headLoop);
+    }
+  }
+
+  function wakeHead() {
+    if (reduceMotion) {
+      angle = targetAngle;
+      paintHead();
+    } else if (!running) {
+      running = true;
+      requestAnimationFrame(headLoop);
     }
   }
 
   function turnTo(face) {
     const base = FACE_ORDER.indexOf(face) * PER_FACE;
     targetAngle = base + FRAMES * Math.round((angle - base) / FRAMES);   // shortest way round
-    if (reduceMotion) {
-      angle = targetAngle;
-      paintHead();
-    } else if (!turning) {
-      turning = true;
-      requestAnimationFrame(turnLoop);
-    }
+    wakeHead();
   }
 
   function faceAt(steps) {
-    const i = FACE_ORDER.indexOf(currentFace) + steps;
-    return FACE_ORDER[((i % 4) + 4) % 4];
+    return FACE_ORDER[mod(FACE_ORDER.indexOf(currentFace) + steps, 4)];
+  }
+
+  // The mask turns and nods towards the cursor.
+  if (!reduceMotion) {
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || dragging) return;
+      const rect = heroHead.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / (window.innerHeight / 2)));
+      lookTarget = -nx * 6;    // up to 30 degrees, enough to bring the neighbouring face into view
+      tiltTarget = -ny * 14;
+      wakeHead();
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => {
+      lookTarget = 0;
+      tiltTarget = 0;
+      wakeHead();
+    });
   }
 
   heads.forEach((head) => {
-    let startX = 0, startAngle = 0, moved = false, pointer = null;
+    let startX = 0, startAngle = 0, lastAngle = 0, flick = 0, moved = false, pointer = null;
     head.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       pointer = e.pointerId;
       startX = e.clientX;
-      startAngle = angle;
+      startAngle = lastAngle = angle + look;   // carry on from what is on screen
+      angle = startAngle;
+      look = lookTarget = 0;
+      flick = 0;
+      velocity = 0;
       moved = false;
       dragging = true;
       head.setPointerCapture(pointer);
-      if (!turning) { turning = true; requestAnimationFrame(turnLoop); }
+      wakeHead();
     });
     head.addEventListener('pointermove', (e) => {
       if (e.pointerId !== pointer) return;
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 4) moved = true;
+      if (!moved) return;
       // Dragging one head-width is a quarter turn. The surface follows the pointer.
-      if (moved) angle = startAngle - dx / (head.clientWidth / PER_FACE);
+      angle = startAngle - dx / (head.clientWidth / PER_FACE);
+      flick = flick * 0.5 + (angle - lastAngle) * 0.5;
+      lastAngle = angle;
+      if (reduceMotion) paintHead();
     });
     const release = (e) => {
       if (e.pointerId !== pointer) return;
       pointer = null;
       dragging = false;
       if (moved) {
-        const i = Math.round(angle / PER_FACE);
-        setFace(FACE_ORDER[((i % 4) + 4) % 4]);
+        // A flick carries on to the next face.
+        velocity = Math.max(-6, Math.min(6, flick));
+        setFace(FACE_ORDER[mod(Math.round((angle + velocity * 7) / PER_FACE), 4)]);
       } else if (e.type === 'pointerup') {
         setFace(faceAt(1));
       } else {
