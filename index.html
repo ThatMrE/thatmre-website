@@ -171,12 +171,6 @@
     position: relative;
     overflow: hidden;
   }
-  #hero-mask-container {
-    position: relative;
-    width: 340px;
-    height: 420px;
-    margin-bottom: 40px;
-  }
   #hero-title {
     font-size: clamp(48px, 8vw, 96px);
     letter-spacing: 0.2em;
@@ -201,27 +195,152 @@
     margin-top: 12px;
     text-align: center;
   }
-  #scroll-cue {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    animation: float 2s ease-in-out infinite;
+
+  /* ── STRUDEL CODE BACKDROP ── */
+  #code-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    padding: 96px 7vw 120px;
+    transition: opacity 0.6s ease;
   }
-  @keyframes float {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(8px); }
-  }
-  #scroll-cue span {
+  #code-pre {
     font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.3em;
+    font-size: clamp(11px, 1.3vw, 18px);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: rgba(163, 158, 148, 0.2);
+    transition: color 0.6s ease;
+  }
+  #code-pre .tok { transition: color 0.25s ease, text-shadow 0.25s ease; }
+  #code-pre .tok.on {
+    color: var(--active-color);
+    text-shadow: 0 0 14px var(--active-glow);
+    transition: none;
+  }
+  body.code-view #code-pre { color: rgba(226, 223, 214, 0.75); }
+  body.code-view #code-backdrop { opacity: 1 !important; }
+  body.code-view #particle-canvas { opacity: 0.9; }
+  body.code-view #hero > *:not(#hero-head),
+  body.code-view .section,
+  body.code-view #footer { opacity: 0.06; pointer-events: none; }
+  body.code-view #hero-head { opacity: 0.35; }
+
+  /* ── THE TETRAD HEAD (Blender turntable sprite, 6 x 6 frames) ── */
+  .tetrad-head {
+    aspect-ratio: 4 / 5;
+    background: url('/assets/tetrad-turntable.webp') 0 0 / 600% 600% no-repeat;
+    filter: drop-shadow(0 0 16px var(--active-glow));
+    transition: filter 1.2s ease, opacity 0.6s ease;
+    flex: none;
+  }
+  .tetrad-head[data-live] {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .tetrad-head[data-live]:active { cursor: grabbing; }
+  .tetrad-head:focus-visible, #deck button:focus-visible, #deck a:focus-visible, .cta:focus-visible {
+    outline: 2px solid var(--active-color);
+    outline-offset: 4px;
+  }
+  #hero-head { height: min(420px, 48vh); margin-bottom: 28px; }
+  #hero-hint {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
     text-transform: uppercase;
     color: var(--text-dim);
+    margin-top: 22px;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .cta {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 12px 26px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--active-color);
+    background: rgba(10, 10, 12, 0.6);
+    border: 1px solid var(--active-color);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: color 1.2s ease, border-color 1.2s ease, background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .cta:hover { background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 18px var(--active-glow); }
+  .face-still { height: 200px; }
+
+  /* ── DECK ── */
+  #deck {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(10, 10, 12, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    backdrop-filter: blur(8px);
+    font-family: 'Space Mono', monospace;
+    max-width: calc(100vw - 16px);
+  }
+  #deck-head { height: 52px; }
+  #deck-info { min-width: 132px; line-height: 1.35; }
+  #deck-face {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--active-color);
+    transition: color 1.2s ease;
+  }
+  #deck-genre, #deck-status {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  #deck button, #deck a {
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    padding: 9px 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+  }
+  #deck button:hover, #deck a:hover { border-color: var(--active-color); }
+  #deck button[aria-pressed="true"] { color: var(--bg-deep); background: var(--active-color); border-color: var(--active-color); }
+  #deck .deck-turn { padding: 9px 12px; font-size: 14px; line-height: 1; }
+  body #footer { padding-bottom: 130px; }
+  @media (max-width: 800px) {
+    #hero-head { height: min(360px, 40vh); margin-bottom: 16px; }
+    #hero-hint { letter-spacing: 0.12em; margin-bottom: 64px; }
+    #deck { bottom: 8px; gap: 6px; padding: 6px 8px; }
+    #deck-head { height: 40px; }
+    #deck-info { min-width: 0; flex: 1; overflow: hidden; }
+    #deck-open { display: none; }
+    #deck button { padding: 9px 8px; }
   }
 
   /* ── SECTION LAYOUT ── */
@@ -558,14 +677,6 @@
     color: var(--text-dim);
   }
 
-  /* ── SVG GLOW FILTERS ── */
-  .svg-face {
-    transition: filter 0.5s ease;
-  }
-  .svg-face:hover {
-    filter: drop-shadow(0 0 20px var(--active-glow));
-  }
-
   /* ── LOGO WORDMARK ── */
   #logo-section {
     display: flex;
@@ -593,6 +704,7 @@
 <body>
 
 <canvas id="particle-canvas"></canvas>
+<div id="code-backdrop" aria-hidden="true"><pre id="code-pre"></pre></div>
 <div id="accent-line"></div>
 
 <!-- NAV -->
@@ -607,6 +719,7 @@
     <li><a href="#live">Live</a></li>
     <li><a href="#mythology">Myth</a></li>
     <li><a href="#merch">Artifacts</a></li>
+    <li><a href="#handsy">Handsy</a></li>
   </ul>
 </nav>
 
@@ -628,100 +741,13 @@
 
 <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
 <section id="hero">
-  <div id="hero-mask-container">
-    <svg viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg" id="hero-mask-svg">
-      <defs>
-        <filter id="glow-gold">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feFlood flood-color="#D4A017" flood-opacity="0.6" result="color"/>
-          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
-          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <filter id="glow-teal">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feFlood flood-color="#0D9B8C" flood-opacity="0.6" result="color"/>
-          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
-          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <filter id="glow-white">
-          <feGaussianBlur stdDeviation="3" result="blur"/>
-          <feFlood flood-color="#E8E4D9" flood-opacity="0.4" result="color"/>
-          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
-          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <filter id="glow-red">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feFlood flood-color="#C41E3A" flood-opacity="0.6" result="color"/>
-          <feComposite in="color" in2="blur" operator="in" result="shadow"/>
-          <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <linearGradient id="mask-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#1a1a1e"/>
-          <stop offset="100%" style="stop-color:#0a0a0c"/>
-        </linearGradient>
-        <radialGradient id="bio-glow" cx="50%" cy="50%" r="60%">
-          <stop offset="0%" style="stop-color:rgba(13,155,140,0.15)"/>
-          <stop offset="100%" style="stop-color:rgba(13,155,140,0)"/>
-        </radialGradient>
-      </defs>
-
-      <!-- Ambient bio-glow -->
-      <ellipse cx="170" cy="210" rx="180" ry="220" fill="url(#bio-glow)">
-        <animate attributeName="rx" values="180;190;180" dur="4s" repeatCount="indefinite"/>
-        <animate attributeName="ry" values="220;230;220" dur="4s" repeatCount="indefinite"/>
-      </ellipse>
-
-      <!-- Central mask silhouette — THE TETRAD -->
-      <g id="tetrad-hero" transform="translate(170,200)">
-        <!-- Base form — dark silhouette -->
-        <path d="M0,-140 C50,-140 80,-120 90,-80 C100,-40 95,0 90,40 C85,80 70,110 50,130 C30,150 10,155 0,160 C-10,155 -30,150 -50,130 C-70,110 -85,80 -90,40 C-95,0 -100,-40 -90,-80 C-80,-120 -50,-140 0,-140Z" fill="#111114" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-
-        <!-- EGO traces — gold circuit lines (forward face) -->
-        <g filter="url(#glow-gold)" class="face-ego-traces" opacity="0.8">
-          <path d="M-30,-100 L-45,-60 L-40,-20" fill="none" stroke="#D4A017" stroke-width="1" stroke-dasharray="2,4"/>
-          <path d="M30,-100 L45,-60 L40,-20" fill="none" stroke="#D4A017" stroke-width="1" stroke-dasharray="2,4"/>
-          <!-- Wide open left eye -->
-          <ellipse cx="-28" cy="-50" rx="16" ry="12" fill="none" stroke="#D4A017" stroke-width="1.2"/>
-          <circle cx="-28" cy="-50" r="5" fill="#D4A017" opacity="0.8"/>
-          <!-- Narrowed right eye -->
-          <ellipse cx="28" cy="-50" rx="16" ry="7" fill="none" stroke="#D4A017" stroke-width="1.2"/>
-          <circle cx="28" cy="-50" r="4" fill="#D4A017" opacity="0.6"/>
-          <!-- Angular jaw line -->
-          <path d="M-50,20 L-30,80 L0,100 L30,80 L50,20" fill="none" stroke="#D4A017" stroke-width="0.8" opacity="0.5"/>
-        </g>
-
-        <!-- AGAPE hints — teal bioluminescent veins (right side) -->
-        <g class="face-agape-traces" opacity="0.3">
-          <path d="M60,-40 C70,-20 75,10 70,40 C65,70 55,90 40,110" fill="none" stroke="#0D9B8C" stroke-width="1.5" stroke-linecap="round">
-            <animate attributeName="opacity" values="0.2;0.6;0.2" dur="3s" repeatCount="indefinite"/>
-          </path>
-          <path d="M50,-60 C62,-35 65,0 60,30" fill="none" stroke="#0D9B8C" stroke-width="0.8" stroke-linecap="round">
-            <animate attributeName="opacity" values="0.3;0.7;0.3" dur="4s" repeatCount="indefinite"/>
-          </path>
-        </g>
-
-        <!-- DISCERNMENT hints — geometric grid (left side) -->
-        <g class="face-discern-traces" opacity="0.2">
-          <path d="M-60,-40 L-70,-10 L-65,20 L-55,50" fill="none" stroke="#E8E4D9" stroke-width="0.5" stroke-dasharray="1,3"/>
-          <circle cx="-55" cy="-30" r="12" fill="none" stroke="#E8E4D9" stroke-width="0.3"/>
-          <circle cx="-55" cy="-30" r="8" fill="none" stroke="#E8E4D9" stroke-width="0.3"/>
-          <circle cx="-55" cy="-30" r="4" fill="none" stroke="#E8E4D9" stroke-width="0.3"/>
-        </g>
-
-        <!-- JUSTICE hint — red line at back (barely visible from front) -->
-        <g class="face-justice-traces" opacity="0.15">
-          <line x1="0" y1="-120" x2="0" y2="-80" stroke="#C41E3A" stroke-width="1"/>
-          <line x1="-15" y1="-95" x2="15" y2="-95" stroke="#C41E3A" stroke-width="1"/>
-        </g>
-      </g>
-    </svg>
-  </div>
+  <div class="tetrad-head" id="hero-head" data-live tabindex="0" role="slider"
+       aria-label="The Tetrad mask. Turn it to change the music." aria-orientation="horizontal"
+       aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Ego, ska-punk"></div>
   <h1 id="hero-title">MR. E</h1>
   <p id="hero-subtitle">Musical Identity Package &mdash; BIOFORM Operator</p>
-  <div id="scroll-cue">
-    <svg width="16" height="24" viewBox="0 0 16 24" fill="none"><path d="M8 4 L8 16 M4 12 L8 16 L12 12" stroke="var(--text-dim)" stroke-width="1.5" stroke-linecap="round"/></svg>
-    <span>Enter</span>
-  </div>
+  <button class="cta" id="hero-play" type="button">Start the sound</button>
+  <p id="hero-hint">Drag the mask to turn it. Each face plays its own pattern.</p>
 </section>
 
 <!-- ═══════════════════════════════ 1. THE PERSONA ═══════════════════════════════ -->
@@ -786,42 +812,7 @@
     <!-- FACE 1: EGO -->
     <div class="face-card ego">
       <div class="face-svg-container">
-        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
-          <defs>
-            <filter id="ego-glow-sm">
-              <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#D4A017" flood-opacity="0.5" result="c"/>
-              <feComposite in="c" in2="b" operator="in" result="s"/>
-              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <g transform="translate(100,130)" filter="url(#ego-glow-sm)">
-            <!-- Angular face outline -->
-            <path d="M0,-100 L45,-85 L60,-50 L55,-10 L50,30 L35,70 L15,95 L0,100 L-15,95 L-35,70 L-50,30 L-55,-10 L-60,-50 L-45,-85 Z" fill="#151517" stroke="#D4A017" stroke-width="1"/>
-            <!-- Chrome metallic sheen -->
-            <path d="M0,-100 L45,-85 L60,-50 L55,-10 L0,5 L-55,-10 L-60,-50 L-45,-85 Z" fill="rgba(212,160,23,0.05)" stroke="none"/>
-            <!-- Circuit traces from temples -->
-            <path d="M-45,-85 L-48,-60 L-42,-30 L-38,0 L-35,30" fill="none" stroke="#D4A017" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.7"/>
-            <path d="M45,-85 L48,-60 L42,-30 L38,0 L35,30" fill="none" stroke="#D4A017" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.7"/>
-            <!-- Forehead circuit nodes -->
-            <circle cx="-20" cy="-75" r="2" fill="#D4A017" opacity="0.6"/>
-            <circle cx="20" cy="-75" r="2" fill="#D4A017" opacity="0.6"/>
-            <circle cx="0" cy="-82" r="2.5" fill="#D4A017" opacity="0.8"/>
-            <!-- LEFT EYE — wide open (ambition) -->
-            <ellipse cx="-22" cy="-40" rx="15" ry="11" fill="none" stroke="#D4A017" stroke-width="1.2"/>
-            <circle cx="-22" cy="-40" r="6" fill="#D4A017" opacity="0.9"/>
-            <circle cx="-22" cy="-40" r="3" fill="#151517"/>
-            <!-- RIGHT EYE — narrowed (calculation) -->
-            <ellipse cx="22" cy="-40" rx="15" ry="6" fill="none" stroke="#D4A017" stroke-width="1.2"/>
-            <circle cx="22" cy="-40" r="4" fill="#D4A017" opacity="0.7"/>
-            <circle cx="22" cy="-40" r="2" fill="#151517"/>
-            <!-- Nose ridge — sharp angular -->
-            <path d="M0,-30 L-4,0 L0,15 L4,0 Z" fill="none" stroke="#D4A017" stroke-width="0.6" opacity="0.5"/>
-            <!-- Jaw — angular authority -->
-            <path d="M-50,30 L-30,70 L0,85 L30,70 L50,30" fill="none" stroke="#D4A017" stroke-width="0.8" opacity="0.4"/>
-            <!-- Mouth — firm line -->
-            <path d="M-15,40 L0,44 L15,40" fill="none" stroke="#D4A017" stroke-width="1" opacity="0.6"/>
-          </g>
-        </svg>
+        <div class="tetrad-head face-still" data-face="ego" role="img" aria-label="The Ego face of the mask, rendered in 3D"></div>
       </div>
       <div class="face-direction">Forward / Default Position</div>
       <h3>EGO</h3>
@@ -831,40 +822,7 @@
     <!-- FACE 2: AGAPE -->
     <div class="face-card agape">
       <div class="face-svg-container">
-        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
-          <defs>
-            <filter id="agape-glow-sm">
-              <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#0D9B8C" flood-opacity="0.5" result="c"/>
-              <feComposite in="c" in2="b" operator="in" result="s"/>
-              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <g transform="translate(100,130)" filter="url(#agape-glow-sm)">
-            <!-- Organic curved face -->
-            <path d="M0,-95 C35,-95 55,-75 60,-45 C65,-15 62,20 55,50 C48,75 30,90 15,98 C5,103 -5,103 -15,98 C-30,90 -48,75 -55,50 C-62,20 -65,-15 -60,-45 C-55,-75 -35,-95 0,-95Z" fill="#111114" stroke="#0D9B8C" stroke-width="1"/>
-            <!-- Mycelium/bark texture lines -->
-            <path d="M-40,-60 C-30,-40 -25,-10 -30,20 C-35,50 -25,70 -15,85" fill="none" stroke="#0D9B8C" stroke-width="0.6" opacity="0.4"/>
-            <path d="M40,-60 C30,-40 25,-10 30,20 C35,50 25,70 15,85" fill="none" stroke="#0D9B8C" stroke-width="0.6" opacity="0.4"/>
-            <path d="M-20,-70 C-15,-50 -18,-20 -15,10" fill="none" stroke="#0D9B8C" stroke-width="0.4" opacity="0.3"/>
-            <path d="M20,-70 C15,-50 18,-20 15,10" fill="none" stroke="#0D9B8C" stroke-width="0.4" opacity="0.3"/>
-            <!-- Bioluminescent veins pulsing -->
-            <path d="M-35,-50 C-25,-30 -20,0 -25,30 C-30,55 -20,75 -10,90" fill="none" stroke="#0D9B8C" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
-              <animate attributeName="opacity" values="0.4;0.9;0.4" dur="3s" repeatCount="indefinite"/>
-            </path>
-            <path d="M35,-50 C25,-30 20,0 25,30 C30,55 20,75 10,90" fill="none" stroke="#0D9B8C" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
-              <animate attributeName="opacity" values="0.5;1;0.5" dur="3.5s" repeatCount="indefinite"/>
-            </path>
-            <!-- Eyes — closed/serene -->
-            <path d="M-30,-35 C-25,-30 -18,-30 -12,-35" fill="none" stroke="#0D9B8C" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M12,-35 C18,-30 25,-30 30,-35" fill="none" stroke="#0D9B8C" stroke-width="1.2" stroke-linecap="round"/>
-            <!-- Gentle serene mouth -->
-            <path d="M-12,40 C-6,46 6,46 12,40" fill="none" stroke="#0D9B8C" stroke-width="0.8" opacity="0.5"/>
-            <!-- Forehead organic branching -->
-            <path d="M0,-90 C-5,-75 -10,-65 -20,-60" fill="none" stroke="#0D9B8C" stroke-width="0.5" opacity="0.5"/>
-            <path d="M0,-90 C5,-75 10,-65 20,-60" fill="none" stroke="#0D9B8C" stroke-width="0.5" opacity="0.5"/>
-            <path d="M0,-90 C0,-75 0,-65 0,-55" fill="none" stroke="#0D9B8C" stroke-width="0.5" opacity="0.5"/>
-          </g>
-        </svg>
+        <div class="tetrad-head face-still" data-face="agape" role="img" aria-label="The Agape face of the mask, rendered in 3D"></div>
       </div>
       <div class="face-direction">Right Side</div>
       <h3>AGAPE</h3>
@@ -874,57 +832,7 @@
     <!-- FACE 3: DISCERNMENT -->
     <div class="face-card discern">
       <div class="face-svg-container">
-        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
-          <defs>
-            <filter id="discern-glow-sm">
-              <feGaussianBlur stdDeviation="2.5" result="b"/><feFlood flood-color="#E8E4D9" flood-opacity="0.35" result="c"/>
-              <feComposite in="c" in2="b" operator="in" result="s"/>
-              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <g transform="translate(100,130)" filter="url(#discern-glow-sm)">
-            <!-- Geometric precision face -->
-            <path d="M0,-98 L42,-82 L58,-48 L55,-8 L48,32 L32,68 L12,92 L0,98 L-12,92 L-32,68 L-48,32 L-55,-8 L-58,-48 L-42,-82 Z" fill="#111114" stroke="#E8E4D9" stroke-width="0.8"/>
-            <!-- Grid/measurement lines -->
-            <line x1="-55" y1="0" x2="55" y2="0" stroke="#E8E4D9" stroke-width="0.3" opacity="0.3"/>
-            <line x1="0" y1="-95" x2="0" y2="95" stroke="#E8E4D9" stroke-width="0.3" opacity="0.3"/>
-            <line x1="-45" y1="-40" x2="45" y2="-40" stroke="#E8E4D9" stroke-width="0.2" opacity="0.2"/>
-            <line x1="-40" y1="35" x2="40" y2="35" stroke="#E8E4D9" stroke-width="0.2" opacity="0.2"/>
-            <!-- Right eye — compound/faceted (insect-like) -->
-            <g transform="translate(22,-38)">
-              <polygon points="0,-10 9,-5 9,5 0,10 -9,5 -9,-5" fill="none" stroke="#E8E4D9" stroke-width="0.8"/>
-              <polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="none" stroke="#E8E4D9" stroke-width="0.6"/>
-              <circle cx="0" cy="0" r="2" fill="#E8E4D9" opacity="0.8"/>
-              <!-- Facets -->
-              <line x1="0" y1="-10" x2="0" y2="-6" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
-              <line x1="9" y1="-5" x2="5" y2="-3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
-              <line x1="9" y1="5" x2="5" y2="3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
-              <line x1="0" y1="10" x2="0" y2="6" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
-              <line x1="-9" y1="5" x2="-5" y2="3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
-              <line x1="-9" y1="-5" x2="-5" y2="-3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
-            </g>
-            <!-- Left eye — focused analytical -->
-            <ellipse cx="-22" cy="-38" rx="11" ry="8" fill="none" stroke="#E8E4D9" stroke-width="0.8"/>
-            <circle cx="-22" cy="-38" r="4" fill="#E8E4D9" opacity="0.6"/>
-            <circle cx="-22" cy="-38" r="1.5" fill="#111114"/>
-            <!-- Cross-hairs on left eye -->
-            <line x1="-33" y1="-38" x2="-11" y2="-38" stroke="#E8E4D9" stroke-width="0.3" opacity="0.4"/>
-            <line x1="-22" y1="-48" x2="-22" y2="-28" stroke="#E8E4D9" stroke-width="0.3" opacity="0.4"/>
-            <!-- Head tilted expression — asymmetric brow -->
-            <line x1="-33" y1="-52" x2="-12" y2="-50" stroke="#E8E4D9" stroke-width="0.8" opacity="0.6"/>
-            <line x1="12" y1="-52" x2="33" y2="-48" stroke="#E8E4D9" stroke-width="0.8" opacity="0.6"/>
-            <!-- Minimal mouth — precise -->
-            <line x1="-10" y1="42" x2="10" y2="42" stroke="#E8E4D9" stroke-width="0.6" opacity="0.5"/>
-            <!-- UV-reactive measurement marks -->
-            <g opacity="0.3">
-              <line x1="-50" y1="-60" x2="-46" y2="-60" stroke="#E8E4D9" stroke-width="0.5"/>
-              <line x1="-50" y1="-40" x2="-46" y2="-40" stroke="#E8E4D9" stroke-width="0.5"/>
-              <line x1="-50" y1="-20" x2="-46" y2="-20" stroke="#E8E4D9" stroke-width="0.5"/>
-              <line x1="-50" y1="0" x2="-46" y2="0" stroke="#E8E4D9" stroke-width="0.5"/>
-              <line x1="-50" y1="20" x2="-46" y2="20" stroke="#E8E4D9" stroke-width="0.5"/>
-            </g>
-          </g>
-        </svg>
+        <div class="tetrad-head face-still" data-face="discern" role="img" aria-label="The Discernment face of the mask, rendered in 3D"></div>
       </div>
       <div class="face-direction">Left Side</div>
       <h3>DISCERNMENT</h3>
@@ -934,55 +842,7 @@
     <!-- FACE 4: JUSTICE -->
     <div class="face-card justice">
       <div class="face-svg-container">
-        <svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
-          <defs>
-            <filter id="justice-glow-sm">
-              <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#C41E3A" flood-opacity="0.5" result="c"/>
-              <feComposite in="c" in2="b" operator="in" result="s"/>
-              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <g transform="translate(100,130)" filter="url(#justice-glow-sm)">
-            <!-- Split symmetry face — half organic / half mechanical -->
-            <path d="M0,-95 C35,-95 55,-70 58,-40 C62,-10 58,25 50,55 C42,80 25,95 10,100 L0,102 L-10,100 C-25,95 -42,80 -50,55 C-58,25 -62,-10 -58,-40 C-55,-70 -35,-95 0,-95Z" fill="#111114" stroke="#C41E3A" stroke-width="1"/>
-            <!-- LEFT HALF — Organic (living tissue) -->
-            <clipPath id="left-half"><rect x="-65" y="-100" width="65" height="210"/></clipPath>
-            <g clip-path="url(#left-half)">
-              <path d="M-20,-70 C-25,-50 -30,-20 -28,10 C-26,40 -20,60 -10,80" fill="none" stroke="#C41E3A" stroke-width="0.8" opacity="0.5"/>
-              <path d="M-35,-55 C-38,-30 -40,0 -35,30" fill="none" stroke="#C41E3A" stroke-width="0.5" opacity="0.4"/>
-              <!-- Organic eye -->
-              <ellipse cx="-22" cy="-35" rx="13" ry="10" fill="none" stroke="#C41E3A" stroke-width="1"/>
-              <circle cx="-22" cy="-35" r="5" fill="#C41E3A" opacity="0.8"/>
-            </g>
-            <!-- RIGHT HALF — Mechanical -->
-            <clipPath id="right-half"><rect x="0" y="-100" width="65" height="210"/></clipPath>
-            <g clip-path="url(#right-half)">
-              <line x1="10" y1="-70" x2="10" y2="70" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
-              <line x1="25" y1="-60" x2="25" y2="60" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
-              <line x1="40" y1="-45" x2="40" y2="45" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
-              <!-- Mechanical eye -->
-              <rect x="12" y="-45" width="22" height="18" rx="2" fill="none" stroke="#C41E3A" stroke-width="1"/>
-              <circle cx="23" cy="-36" r="4" fill="#C41E3A" opacity="0.7"/>
-              <line x1="15" y1="-36" x2="31" y2="-36" stroke="#C41E3A" stroke-width="0.3" opacity="0.4"/>
-              <line x1="23" y1="-43" x2="23" y2="-29" stroke="#C41E3A" stroke-width="0.3" opacity="0.4"/>
-            </g>
-            <!-- Center split line -->
-            <line x1="0" y1="-95" x2="0" y2="100" stroke="#C41E3A" stroke-width="1.5" opacity="0.6"/>
-            <!-- OPEN MOUTH — speaking/declaring -->
-            <ellipse cx="0" cy="50" rx="18" ry="14" fill="#0a0a0c" stroke="#C41E3A" stroke-width="1"/>
-            <ellipse cx="0" cy="50" rx="12" ry="8" fill="none" stroke="#C41E3A" stroke-width="0.5" opacity="0.5"/>
-            <!-- Scales/balance on forehead -->
-            <g transform="translate(0,-78)">
-              <line x1="-18" y1="0" x2="18" y2="0" stroke="#C41E3A" stroke-width="1"/>
-              <line x1="0" y1="-10" x2="0" y2="5" stroke="#C41E3A" stroke-width="1"/>
-              <circle cx="0" cy="-10" r="2" fill="#C41E3A"/>
-              <!-- Left scale pan -->
-              <path d="M-18,0 L-22,8 L-14,8 Z" fill="none" stroke="#C41E3A" stroke-width="0.8"/>
-              <!-- Right scale pan -->
-              <path d="M18,0 L14,8 L22,8 Z" fill="none" stroke="#C41E3A" stroke-width="0.8"/>
-            </g>
-          </g>
-        </svg>
+        <div class="tetrad-head face-still" data-face="justice" role="img" aria-label="The Justice face of the mask, rendered in 3D"></div>
       </div>
       <div class="face-direction">Back / Revealed at Climax</div>
       <h3>JUSTICE</h3>
@@ -1290,6 +1150,39 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ 9. HANDSY ═══════════════════════════════ -->
+<section class="section" id="handsy" data-face="agape">
+  <div class="section-number">09 &mdash; Instrument</div>
+  <h2 class="section-title">Handsy</h2>
+  <div class="two-col">
+    <div class="prose">
+      <p><strong>A synth you play with empty hands.</strong> Handsy turns a webcam into a loopable instrument. No gloves, no controller. The camera tracks both hands in the browser and everything stays on your machine.</p>
+      <p style="margin-top:20px;"><span class="prose-highlight">Right hand plays.</span> Each finger is a note in a pentatonic scale. Curl a finger to play it, curl two or three for a chord, raise or lower the hand to change register.</p>
+      <p style="margin-top:12px;"><span class="prose-highlight">Left hand runs the set.</span> Hold a victory sign to record a bar-synced loop and overdub layers. Pinch and drag for volume and reverb. Two fists start and stop.</p>
+      <p style="margin-top:12px;"><span class="prose-highlight">Take it with you.</span> Export the session, a stem per layer and MIDI in one zip, or send it live to Ableton over MIDI.</p>
+      <a class="cta" href="https://handsy-music.netlify.app" target="_blank" rel="noopener">Open Handsy &#8599;</a>
+    </div>
+    <div class="detail-list" style="margin-top:0;">
+      <div class="detail-item">
+        <div class="detail-label">You need</div>
+        <div class="detail-value">Chrome, a webcam, and light on your hands</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">On a phone</div>
+        <div class="detail-value">Works with the selfie camera. Turn the phone sideways.</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Sound</div>
+        <div class="detail-value">Built-in synths, four drum pads, backing beats, optional mic loops</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Privacy</div>
+        <div class="detail-value">The camera feed never leaves the page</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- FOOTER -->
 <div id="footer">
   <svg viewBox="0 0 200 40" width="120" height="24" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px;">
@@ -1297,6 +1190,21 @@
   </svg>
   <p>BIOFORM &bull; Evolutionary Electronics &bull; The Tetrad</p>
   <p style="margin-top:8px;">Musical Identity Package &mdash; Elliot Roth &mdash; 2026</p>
+</div>
+
+<!-- DECK: the mask is the preset selector -->
+<div id="deck" role="group" aria-label="Music deck">
+  <button class="deck-turn" id="deck-prev" type="button" aria-label="Turn the mask to the previous face">&#8249;</button>
+  <div class="tetrad-head" id="deck-head" data-live aria-hidden="true"></div>
+  <div id="deck-info">
+    <span id="deck-face">EGO</span>
+    <span id="deck-genre">Ska-punk &middot; 172 BPM</span>
+    <span id="deck-status" role="status" hidden></span>
+  </div>
+  <button class="deck-turn" id="deck-next" type="button" aria-label="Turn the mask to the next face">&#8250;</button>
+  <button id="deck-play" type="button" aria-pressed="false">Play</button>
+  <button id="deck-code" type="button" aria-pressed="false">Code</button>
+  <a id="deck-open" href="https://strudel.cc/" target="_blank" rel="noopener" title="Open this pattern in the Strudel editor">Strudel &#8599;</a>
 </div>
 
 <!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
@@ -1307,17 +1215,262 @@
     document.querySelectorAll('animate').forEach((node) => node.remove());
   }
 
-  // ── PARTICLE CANVAS ──
-  const canvas = document.getElementById('particle-canvas');
-  const ctx = canvas.getContext('2d');
-  let particles = [];
+  // ── PRESETS: one Strudel pattern per face ──
+  // The code below is what plays, what the backdrop shows, and what the canvas draws.
+  // Order follows the mask clockwise from above: Ego (front), Agape (right), Justice (back), Discernment (left).
+  const FACE_ORDER = ['ego', 'agape', 'justice', 'discern'];
+  const presets = {
+    ego: {
+      name: 'Ego', genre: 'Ska-punk', bpm: 172,
+      code: `// EGO :: ska-punk :: 172 bpm
+setcpm(172/4)
+
+$: s("bd ~ sd ~ bd bd sd ~").gain(1.1)
+
+$: s("hh*8").gain("0.35 0.7")
+
+// upstrokes on every offbeat
+$: note("~ [c4,eb4,g4] ~ [c4,eb4,g4] ~ [ab3,c4,eb4] ~ [bb3,d4,f4]")
+  .s("sawtooth").lpf(2600).decay(.07).sustain(0).gain(.55)
+
+$: note("c2 g2 c3 g2 ab1 eb2 bb1 f2")
+  .s("square").lpf(700).decay(.18).sustain(0).gain(.8)
+
+// horn stabs
+$: note("<[g4 ~ ~ c5] [~ eb5 d5 ~] [g4 ~ ~ bb4] [c5 ~ ~ ~]>")
+  .s("sawtooth").lpf(1800).attack(.02).release(.15).room(.3).gain(.45)`
+    },
+    agape: {
+      name: 'Agape', genre: 'Psytrance', bpm: 145,
+      code: `// AGAPE :: psytrance :: 145 bpm
+setcpm(145/4)
+
+$: s("bd*4").gain(1.15)
+
+// rolling bass between the kicks
+$: note("[~ e1 e1 e1]*4")
+  .s("sawtooth").lpf(sine.range(350, 1400).slow(8)).lpq(6)
+  .decay(.09).sustain(0).gain(.8)
+
+$: s("[~ hh]*4").gain(.5)
+
+// acid line, filter opening over sixteen bars
+$: n("0 [3 5] 7 [10 7] 12 [7 5] 3 [5 1]").scale("E3:phrygian")
+  .s("square").lpf(sine.range(500, 3200).slow(16)).lpq(12)
+  .decay(.12).sustain(0).delay(.4).room(.5).gain(.4)`
+    },
+    justice: {
+      name: 'Justice', genre: 'The Convergence', bpm: 160,
+      code: `// JUSTICE :: the convergence :: 160 bpm
+setcpm(160/4)
+
+// the break
+$: s("bd ~ ~ ~ sd ~ ~ bd ~ ~ bd ~ sd ~ ~ sd").gain(1.1)
+
+$: s("hh*8").gain("0.4 0.75")
+
+// ska upstrokes over it
+$: note("~ [d4,f4,a4] ~ [d4,f4,a4] ~ [bb3,d4,f4] ~ [c4,e4,g4]")
+  .s("sawtooth").lpf(2400).decay(.07).sustain(0).gain(.5)
+
+// psytrance bass under it
+$: note("[~ d1 d1 d1]*4")
+  .s("sawtooth").lpf(sine.range(300, 1100).slow(4))
+  .decay(.09).sustain(0).gain(.75)
+
+$: n("0 12 7 [5 3] 0 10 7 [3 5]").scale("D3:minor")
+  .s("square").lpf(sine.range(400, 3000).slow(8)).lpq(14)
+  .decay(.1).sustain(0).gain(.35)`
+    },
+    discern: {
+      name: 'Discernment', genre: 'Drum & Bass', bpm: 174,
+      code: `// DISCERNMENT :: drum & bass :: 174 bpm
+setcpm(174/4)
+
+$: s("bd ~ ~ ~ sd ~ ~ ~ ~ ~ bd ~ sd ~ ~ ~").gain(1.1)
+
+$: s("hh*16").gain("0.25 0.5 0.35 0.6")
+
+// reese bass
+$: note("<f1 f1 ab1 eb1>")
+  .s("sawtooth").lpf(sine.range(180, 700).fast(2)).lpq(4).gain(.9)
+
+// liquid pad
+$: note("<[f4,ab4,c5]!2 [eb4,g4,bb4]!2>")
+  .s("triangle").attack(.4).release(1).room(.7).gain(.3)
+
+$: n("0 ~ 4 ~ ~ 2 ~ 7").scale("F4:minor")
+  .s("sine").decay(.15).sustain(0).delay(.5).gain(.35)`
+    }
+  };
+
   const faceColors = {
     ego: [212, 160, 23],
     agape: [13, 155, 140],
     discern: [232, 228, 217],
     justice: [242, 83, 98]
   };
+  const faceConfigs = {
+    ego: { color: '#D4A017', glow: 'rgba(212,160,23,0.4)' },
+    agape: { color: '#0D9B8C', glow: 'rgba(13,155,140,0.4)' },
+    discern: { color: '#E8E4D9', glow: 'rgba(232,228,217,0.3)' },
+    justice: { color: '#F25362', glow: 'rgba(242,83,98,0.4)' }
+  };
   let currentFace = 'ego';
+
+  // ── STRUDEL ENGINE ──
+  let enginePromise = null;
+  let repl = null;
+  let pattern = null;       // the pattern that is playing, or null
+  let playing = false;
+  let samplesReady = false;
+  let evalCount = 0;
+
+  const deckFace = document.getElementById('deck-face');
+  const deckGenre = document.getElementById('deck-genre');
+  const deckStatus = document.getElementById('deck-status');
+  const deckPlay = document.getElementById('deck-play');
+  const deckCode = document.getElementById('deck-code');
+  const deckOpen = document.getElementById('deck-open');
+  const heroPlay = document.getElementById('hero-play');
+  const heroHead = document.getElementById('hero-head');
+  const codePre = document.getElementById('code-pre');
+
+  function setStatus(text) {
+    deckStatus.textContent = text || '';
+    deckStatus.hidden = !text;
+    deckGenre.hidden = !!text;
+  }
+
+  function loadEngine() {
+    if (!enginePromise) {
+      enginePromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '/vendor/strudel-web-1.4.0/index.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('The sound engine did not load.'));
+        document.head.appendChild(script);
+      }).then(() => {
+        // Strudel 1.4.0 closes its default audio context while starting up, so give it one.
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        return window.initStrudel({ audioContext: new AudioCtx() });
+      }).then((r) => { repl = r; return r; });
+      enginePromise.catch(() => { enginePromise = null; });
+    }
+    return enginePromise;
+  }
+
+  async function startAudio() {
+    const ctx = window.strudel.getAudioContext();
+    if (ctx.state !== 'running') await ctx.resume();
+    // Strudel sets itself up on the first mousedown. If the engine arrived after that
+    // mousedown (slow network, keyboard, touch), do the same setup here.
+    const auto = window.strudel.initAudioOnFirstClick();
+    const late = new Promise((resolve) => setTimeout(resolve, 400, 'late'));
+    if (await Promise.race([auto, late]) === 'late') await window.strudel.initAudio();
+  }
+
+  async function evalPreset() {
+    const face = currentFace;
+    const mine = ++evalCount;
+    const code = presets[face].code;
+    const result = await repl.evaluate(code, true);
+    if (mine !== evalCount) return;
+    if (!result) throw new Error('This pattern has an error.');
+    pattern = result;
+    renderCode(code, repl.state.miniLocations);
+  }
+
+  async function play() {
+    if (playing) return;
+    setStatus('Loading sound…');
+    try {
+      await loadEngine();
+      await startAudio();
+      if (!samplesReady) {
+        try {
+          await window.samples('github:tidalcycles/dirt-samples');
+          samplesReady = true;
+        } catch (err) {
+          console.warn('Drum samples did not load', err);
+        }
+      }
+      playing = true;
+      await evalPreset();
+      setStatus(samplesReady ? '' : 'Playing without drums');
+    } catch (err) {
+      console.error(err);
+      playing = false;
+      pattern = null;
+      setStatus(err.message || 'Sound is unavailable.');
+    }
+    updatePlayButtons();
+  }
+
+  function stop() {
+    evalCount++;
+    playing = false;
+    pattern = null;
+    if (repl) repl.stop();
+    setStatus('');
+    updatePlayButtons();
+    clearHighlights();
+  }
+
+  function updatePlayButtons() {
+    deckPlay.textContent = playing ? 'Stop' : 'Play';
+    deckPlay.setAttribute('aria-pressed', String(playing));
+    heroPlay.textContent = playing ? 'Stop the sound' : 'Start the sound';
+  }
+
+  deckPlay.addEventListener('click', () => (playing ? stop() : play()));
+  heroPlay.addEventListener('click', () => (playing ? stop() : play()));
+  deckCode.addEventListener('click', () => {
+    const on = document.body.classList.toggle('code-view');
+    deckCode.setAttribute('aria-pressed', String(on));
+  });
+
+  // Fetch the engine when the page is idle, so Play answers at once.
+  window.addEventListener('load', () => {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    idle(() => loadEngine().catch(() => {}));
+  });
+
+  // ── CODE BACKDROP ──
+  // After evaluation Strudel reports where every mini-notation atom sits in the code.
+  // Each atom becomes a span, lit while a note that came from it is sounding.
+  let tokens = new Map();   // "start:end" -> span
+  let litTokens = new Set();
+
+  function renderCode(code, locations) {
+    tokens = new Map();
+    litTokens = new Set();
+    codePre.textContent = '';
+    const locs = (locations || []).slice().sort((a, b) => a[0] - b[0]);
+    let at = 0;
+    for (const [start, end] of locs) {
+      if (start < at) continue;
+      codePre.append(code.slice(at, start));
+      const span = document.createElement('span');
+      span.className = 'tok';
+      span.textContent = code.slice(start, end);
+      codePre.append(span);
+      tokens.set(start + ':' + end, span);
+      at = end;
+    }
+    codePre.append(code.slice(at));
+  }
+
+  function clearHighlights() {
+    litTokens.forEach((span) => span.classList.remove('on'));
+    litTokens = new Set();
+  }
+
+  // ── CANVAS: ambient particles, plus a piano roll of the playing pattern ──
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let kick = 0;   // 0..1, jumps on each drum hit and decays
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -1342,13 +1495,12 @@
 
   for (let i = 0; i < 60; i++) particles.push(createParticle());
 
-  function animateParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function drawParticles() {
     const targetColor = faceColors[currentFace];
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.speedX;
-      p.y += p.speedY;
+      p.x += p.speedX * (1 + kick * 6);
+      p.y += p.speedY * (1 + kick * 6);
       p.life--;
       // Lerp color
       p.color = p.color.map((v, idx) => v + (targetColor[idx] - v) * 0.02);
@@ -1357,46 +1509,248 @@
         continue;
       }
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.size * (1 + kick), 0, Math.PI * 2);
       ctx.fillStyle = `rgba(${Math.round(p.color[0])},${Math.round(p.color[1])},${Math.round(p.color[2])},${p.opacity})`;
       ctx.fill();
     }
-    requestAnimationFrame(animateParticles);
   }
-  if (!reduceMotion) animateParticles();
 
-  // ── SCROLL-TRIGGERED COLOR TRANSITIONS ──
-  const faceConfigs = {
-    ego: { color: '#D4A017', glow: 'rgba(212,160,23,0.4)' },
-    agape: { color: '#0D9B8C', glow: 'rgba(13,155,140,0.4)' },
-    discern: { color: '#E8E4D9', glow: 'rgba(232,228,217,0.3)' },
-    justice: { color: '#F25362', glow: 'rgba(242,83,98,0.4)' }
-  };
+  function midiOf(value) {
+    let n = value.note;
+    if (n === undefined) return null;
+    if (typeof n === 'string') {
+      try { n = window.noteToMidi(n); } catch (e) { return null; }
+    }
+    return typeof n === 'number' && isFinite(n) ? n : null;
+  }
 
+  const SPAN = 2;               // cycles (bars) shown across the screen
+  const DRUM_ROWS = ['hh', 'sd', 'bd'];
+
+  function drawRoll(now) {
+    const w = canvas.width, h = canvas.height;
+    const [r, g, b] = faceColors[currentFace];
+    const from = now - SPAN / 2;
+    let haps;
+    try {
+      haps = pattern.queryArc(Math.max(0, from), now + SPAN / 2);
+    } catch (e) {
+      return;
+    }
+    const active = new Set();
+    let hit = false;
+    for (const hap of haps) {
+      if (!hap.whole) continue;
+      const begin = hap.whole.begin.valueOf();
+      const end = hap.whole.end.valueOf();
+      const sounding = begin <= now && end > now;
+      const midi = midiOf(hap.value);
+      let y, barH;
+      if (midi === null) {
+        const row = DRUM_ROWS.indexOf(hap.value.s);
+        y = h * (0.86 + 0.035 * (row < 0 ? 0 : row));
+        barH = 5;
+        if (sounding && hap.value.s !== 'hh' && now - begin < 0.03) hit = true;
+      } else {
+        y = h * (0.8 - ((midi - 24) / 60) * 0.68);
+        barH = 7;
+      }
+      const x = ((begin - from) / SPAN) * w;
+      const barW = Math.max(3, ((end - begin) / SPAN) * w - 2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${sounding ? 1 : begin < now ? 0.18 : 0.42})`;
+      if (sounding) {
+        ctx.shadowColor = `rgb(${r},${g},${b})`;
+        ctx.shadowBlur = 18;
+      }
+      ctx.fillRect(x, y - barH / 2, barW, barH);
+      ctx.shadowBlur = 0;
+      if (sounding && hap.context && hap.context.locations) {
+        for (const loc of hap.context.locations) active.add(loc.start + ':' + loc.end);
+      }
+    }
+    // playhead
+    ctx.fillStyle = `rgba(${r},${g},${b},0.5)`;
+    ctx.fillRect(w / 2, h * 0.08, 1, h * 0.88);
+    if (hit) kick = 1;
+
+    // light the code that is sounding
+    const next = new Set();
+    active.forEach((key) => {
+      const span = tokens.get(key);
+      if (span) next.add(span);
+    });
+    litTokens.forEach((span) => { if (!next.has(span)) span.classList.remove('on'); });
+    next.forEach((span) => { if (!litTokens.has(span)) span.classList.add('on'); });
+    litTokens = next;
+  }
+
+  let drawing = false;
+  function drawFrame() {
+    if (drawing) return;
+    drawing = true;
+    const loop = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      kick *= 0.88;
+      if (playing && pattern && repl) drawRoll(repl.scheduler.now());
+      drawParticles();
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  if (!reduceMotion) drawFrame();
+
+  // ── THE HEAD: 36 Blender frames in a 6 x 6 sprite, 9 frames per face ──
+  const FRAMES = 36, PER_FACE = 9, COLS = 6;
+  const heads = document.querySelectorAll('.tetrad-head[data-live]');
+  let angle = 0;        // in frames, unbounded
+  let targetAngle = 0;
+  let dragging = false;
+  let turning = false;
+  let shownFrame = -1;
+
+  function framePosition(frame) {
+    return `${(frame % COLS) * 20}% ${Math.floor(frame / COLS) * 20}%`;
+  }
+  document.querySelectorAll('.face-still').forEach((el) => {
+    el.style.backgroundPosition = framePosition(FACE_ORDER.indexOf(el.dataset.face) * PER_FACE);
+  });
+
+  function paintHead() {
+    const frame = ((Math.round(angle) % FRAMES) + FRAMES) % FRAMES;
+    if (frame === shownFrame) return;
+    shownFrame = frame;
+    const pos = framePosition(frame);
+    heads.forEach((head) => { head.style.backgroundPosition = pos; });
+  }
+
+  function turnLoop() {
+    if (!dragging) {
+      const delta = targetAngle - angle;
+      angle = Math.abs(delta) < 0.05 ? targetAngle : angle + delta * 0.16;
+    }
+    paintHead();
+    if (dragging || angle !== targetAngle) {
+      requestAnimationFrame(turnLoop);
+    } else {
+      turning = false;
+    }
+  }
+
+  function turnTo(face) {
+    const base = FACE_ORDER.indexOf(face) * PER_FACE;
+    targetAngle = base + FRAMES * Math.round((angle - base) / FRAMES);   // shortest way round
+    if (reduceMotion) {
+      angle = targetAngle;
+      paintHead();
+    } else if (!turning) {
+      turning = true;
+      requestAnimationFrame(turnLoop);
+    }
+  }
+
+  function faceAt(steps) {
+    const i = FACE_ORDER.indexOf(currentFace) + steps;
+    return FACE_ORDER[((i % 4) + 4) % 4];
+  }
+
+  heads.forEach((head) => {
+    let startX = 0, startAngle = 0, moved = false, pointer = null;
+    head.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      pointer = e.pointerId;
+      startX = e.clientX;
+      startAngle = angle;
+      moved = false;
+      dragging = true;
+      head.setPointerCapture(pointer);
+      if (!turning) { turning = true; requestAnimationFrame(turnLoop); }
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pointer) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      // Dragging one head-width is a quarter turn. The surface follows the pointer.
+      if (moved) angle = startAngle - dx / (head.clientWidth / PER_FACE);
+    });
+    const release = (e) => {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      dragging = false;
+      if (moved) {
+        const i = Math.round(angle / PER_FACE);
+        setFace(FACE_ORDER[((i % 4) + 4) % 4]);
+      } else if (e.type === 'pointerup') {
+        setFace(faceAt(1));
+      } else {
+        turnTo(currentFace);
+      }
+    };
+    head.addEventListener('pointerup', release);
+    head.addEventListener('pointercancel', release);
+  });
+
+  heroHead.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setFace(faceAt(step));
+  });
+  document.getElementById('deck-prev').addEventListener('click', () => setFace(faceAt(-1)));
+  document.getElementById('deck-next').addEventListener('click', () => setFace(faceAt(1)));
+
+  // ── ONE FACE AT A TIME: colour, mask, code and music move together ──
   const sections = document.querySelectorAll('.section');
-  const accentLine = document.getElementById('accent-line');
   const navLogo = document.getElementById('nav-logo');
   const dots = document.querySelectorAll('.face-dot');
 
-  function setActiveFace(face) {
-    if (face === currentFace) return;
-    currentFace = face;
+  function showFace(face) {
     const cfg = faceConfigs[face];
+    const preset = presets[face];
     document.documentElement.style.setProperty('--active-color', cfg.color);
     document.documentElement.style.setProperty('--active-glow', cfg.glow);
     navLogo.style.color = cfg.color;
     dots.forEach(d => {
       d.classList.toggle('active', d.dataset.face === face);
     });
+    deckFace.textContent = preset.name.toUpperCase();
+    deckGenre.textContent = `${preset.genre} · ${preset.bpm} BPM`;
+    deckOpen.href = 'https://strudel.cc/#' + encodeURIComponent(btoa(preset.code));
+    heroHead.setAttribute('aria-valuenow', String(FACE_ORDER.indexOf(face) + 1));
+    heroHead.setAttribute('aria-valuetext', `${preset.name}, ${preset.genre}`);
+    renderCode(preset.code, null);
   }
 
+  function setFace(face) {
+    turnTo(face);
+    if (face === currentFace) return;
+    currentFace = face;
+    showFace(face);
+    if (playing) {
+      evalPreset().catch((err) => {
+        console.error(err);
+        setStatus(err.message);
+      });
+    }
+  }
+  showFace(currentFace);
+  paintHead();
+
+  // The code is at full strength behind the hero and recedes behind the text sections.
+  const backdrop = document.getElementById('code-backdrop');
+  function fadeBackdrop() {
+    backdrop.style.opacity = Math.max(0.3, 1 - (window.scrollY / window.innerHeight) * 0.9);
+  }
+  window.addEventListener('scroll', fadeBackdrop, { passive: true });
+  fadeBackdrop();
+
   // ── INTERSECTION OBSERVER FOR SECTIONS ──
+  // Scrolling into a section turns the mask to that section's face.
   const sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
         const face = entry.target.dataset.face;
-        if (face) setActiveFace(face);
+        if (face) setFace(face);
       }
     });
   }, { threshold: 0.3 });
@@ -1412,43 +1766,6 @@
       if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   });
-
-  // ── HERO MASK HOVER INTERACTIVITY ──
-  const heroMask = document.getElementById('hero-mask-svg');
-  if (heroMask) {
-    const egoTraces = heroMask.querySelector('.face-ego-traces');
-    const agapeTraces = heroMask.querySelector('.face-agape-traces');
-    const discernTraces = heroMask.querySelector('.face-discern-traces');
-    const justiceTraces = heroMask.querySelector('.face-justice-traces');
-
-    heroMask.addEventListener('mousemove', (e) => {
-      const rect = heroMask.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-
-      // Shift trace visibility based on cursor position
-      if (egoTraces) egoTraces.style.opacity = Math.max(0.3, 1 - Math.abs(x - 0.5) * 2);
-      if (agapeTraces) agapeTraces.style.opacity = Math.min(0.8, x * 1.2);
-      if (discernTraces) discernTraces.style.opacity = Math.min(0.8, (1 - x) * 1.2);
-      if (justiceTraces) justiceTraces.style.opacity = Math.min(0.6, y * 0.8);
-    });
-
-    heroMask.addEventListener('mouseleave', () => {
-      if (egoTraces) egoTraces.style.opacity = '0.8';
-      if (agapeTraces) agapeTraces.style.opacity = '0.3';
-      if (discernTraces) discernTraces.style.opacity = '0.2';
-      if (justiceTraces) justiceTraces.style.opacity = '0.15';
-    });
-  }
-
-  // ── SCROLL CUE FADE ──
-  const scrollCue = document.getElementById('scroll-cue');
-  window.addEventListener('scroll', () => {
-    if (scrollCue) {
-      const fade = Math.max(0, 1 - window.scrollY / 300);
-      scrollCue.style.opacity = fade;
-    }
-  }, { passive: true });
 
 })();
 </script>
