@@ -1,0 +1,51 @@
+<svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
+  <defs>
+    <filter id="discern-glow-sm">
+      <feGaussianBlur stdDeviation="2.5" result="b"/><feFlood flood-color="#E8E4D9" flood-opacity="0.35" result="c"/>
+      <feComposite in="c" in2="b" operator="in" result="s"/>
+      <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(100,130)" filter="url(#discern-glow-sm)">
+    <!-- Geometric precision face -->
+    <path d="M0,-98 L42,-82 L58,-48 L55,-8 L48,32 L32,68 L12,92 L0,98 L-12,92 L-32,68 L-48,32 L-55,-8 L-58,-48 L-42,-82 Z" fill="#111114" stroke="#E8E4D9" stroke-width="0.8"/>
+    <!-- Grid/measurement lines -->
+    <line x1="-55" y1="0" x2="55" y2="0" stroke="#E8E4D9" stroke-width="0.3" opacity="0.3"/>
+    <line x1="0" y1="-95" x2="0" y2="95" stroke="#E8E4D9" stroke-width="0.3" opacity="0.3"/>
+    <line x1="-45" y1="-40" x2="45" y2="-40" stroke="#E8E4D9" stroke-width="0.2" opacity="0.2"/>
+    <line x1="-40" y1="35" x2="40" y2="35" stroke="#E8E4D9" stroke-width="0.2" opacity="0.2"/>
+    <!-- Right eye — compound/faceted (insect-like) -->
+    <g transform="translate(22,-38)">
+      <polygon points="0,-10 9,-5 9,5 0,10 -9,5 -9,-5" fill="none" stroke="#E8E4D9" stroke-width="0.8"/>
+      <polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="none" stroke="#E8E4D9" stroke-width="0.6"/>
+      <circle cx="0" cy="0" r="2" fill="#E8E4D9" opacity="0.8"/>
+      <!-- Facets -->
+      <line x1="0" y1="-10" x2="0" y2="-6" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+      <line x1="9" y1="-5" x2="5" y2="-3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+      <line x1="9" y1="5" x2="5" y2="3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+      <line x1="0" y1="10" x2="0" y2="6" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+      <line x1="-9" y1="5" x2="-5" y2="3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+      <line x1="-9" y1="-5" x2="-5" y2="-3" stroke="#E8E4D9" stroke-width="0.4" opacity="0.5"/>
+    </g>
+    <!-- Left eye — focused analytical -->
+    <ellipse cx="-22" cy="-38" rx="11" ry="8" fill="none" stroke="#E8E4D9" stroke-width="0.8"/>
+    <circle cx="-22" cy="-38" r="4" fill="#E8E4D9" opacity="0.6"/>
+    <circle cx="-22" cy="-38" r="1.5" fill="#111114"/>
+    <!-- Cross-hairs on left eye -->
+    <line x1="-33" y1="-38" x2="-11" y2="-38" stroke="#E8E4D9" stroke-width="0.3" opacity="0.4"/>
+    <line x1="-22" y1="-48" x2="-22" y2="-28" stroke="#E8E4D9" stroke-width="0.3" opacity="0.4"/>
+    <!-- Head tilted expression — asymmetric brow -->
+    <line x1="-33" y1="-52" x2="-12" y2="-50" stroke="#E8E4D9" stroke-width="0.8" opacity="0.6"/>
+    <line x1="12" y1="-52" x2="33" y2="-48" stroke="#E8E4D9" stroke-width="0.8" opacity="0.6"/>
+    <!-- Minimal mouth — precise -->
+    <line x1="-10" y1="42" x2="10" y2="42" stroke="#E8E4D9" stroke-width="0.6" opacity="0.5"/>
+    <!-- UV-reactive measurement marks -->
+    <g opacity="0.3">
+      <line x1="-50" y1="-60" x2="-46" y2="-60" stroke="#E8E4D9" stroke-width="0.5"/>
+      <line x1="-50" y1="-40" x2="-46" y2="-40" stroke="#E8E4D9" stroke-width="0.5"/>
+      <line x1="-50" y1="-20" x2="-46" y2="-20" stroke="#E8E4D9" stroke-width="0.5"/>
+      <line x1="-50" y1="0" x2="-46" y2="0" stroke="#E8E4D9" stroke-width="0.5"/>
+      <line x1="-50" y1="20" x2="-46" y2="20" stroke="#E8E4D9" stroke-width="0.5"/>
+    </g>
+  </g>
+</svg>

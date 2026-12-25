@@ -1,0 +1,49 @@
+<svg viewBox="0 0 200 260" width="180" height="234" xmlns="http://www.w3.org/2000/svg" class="svg-face">
+  <defs>
+    <filter id="justice-glow-sm">
+      <feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#C41E3A" flood-opacity="0.5" result="c"/>
+      <feComposite in="c" in2="b" operator="in" result="s"/>
+      <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(100,130)" filter="url(#justice-glow-sm)">
+    <!-- Split symmetry face — half organic / half mechanical -->
+    <path d="M0,-95 C35,-95 55,-70 58,-40 C62,-10 58,25 50,55 C42,80 25,95 10,100 L0,102 L-10,100 C-25,95 -42,80 -50,55 C-58,25 -62,-10 -58,-40 C-55,-70 -35,-95 0,-95Z" fill="#111114" stroke="#C41E3A" stroke-width="1"/>
+    <!-- LEFT HALF — Organic (living tissue) -->
+    <clipPath id="left-half"><rect x="-65" y="-100" width="65" height="210"/></clipPath>
+    <g clip-path="url(#left-half)">
+      <path d="M-20,-70 C-25,-50 -30,-20 -28,10 C-26,40 -20,60 -10,80" fill="none" stroke="#C41E3A" stroke-width="0.8" opacity="0.5"/>
+      <path d="M-35,-55 C-38,-30 -40,0 -35,30" fill="none" stroke="#C41E3A" stroke-width="0.5" opacity="0.4"/>
+      <!-- Organic eye -->
+      <ellipse cx="-22" cy="-35" rx="13" ry="10" fill="none" stroke="#C41E3A" stroke-width="1"/>
+      <circle cx="-22" cy="-35" r="5" fill="#C41E3A" opacity="0.8"/>
+    </g>
+    <!-- RIGHT HALF — Mechanical -->
+    <clipPath id="right-half"><rect x="0" y="-100" width="65" height="210"/></clipPath>
+    <g clip-path="url(#right-half)">
+      <line x1="10" y1="-70" x2="10" y2="70" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
+      <line x1="25" y1="-60" x2="25" y2="60" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
+      <line x1="40" y1="-45" x2="40" y2="45" stroke="#C41E3A" stroke-width="0.4" opacity="0.3"/>
+      <!-- Mechanical eye -->
+      <rect x="12" y="-45" width="22" height="18" rx="2" fill="none" stroke="#C41E3A" stroke-width="1"/>
+      <circle cx="23" cy="-36" r="4" fill="#C41E3A" opacity="0.7"/>
+      <line x1="15" y1="-36" x2="31" y2="-36" stroke="#C41E3A" stroke-width="0.3" opacity="0.4"/>
+      <line x1="23" y1="-43" x2="23" y2="-29" stroke="#C41E3A" stroke-width="0.3" opacity="0.4"/>
+    </g>
+    <!-- Center split line -->
+    <line x1="0" y1="-95" x2="0" y2="100" stroke="#C41E3A" stroke-width="1.5" opacity="0.6"/>
+    <!-- OPEN MOUTH — speaking/declaring -->
+    <ellipse cx="0" cy="50" rx="18" ry="14" fill="#0a0a0c" stroke="#C41E3A" stroke-width="1"/>
+    <ellipse cx="0" cy="50" rx="12" ry="8" fill="none" stroke="#C41E3A" stroke-width="0.5" opacity="0.5"/>
+    <!-- Scales/balance on forehead -->
+    <g transform="translate(0,-78)">
+      <line x1="-18" y1="0" x2="18" y2="0" stroke="#C41E3A" stroke-width="1"/>
+      <line x1="0" y1="-10" x2="0" y2="5" stroke="#C41E3A" stroke-width="1"/>
+      <circle cx="0" cy="-10" r="2" fill="#C41E3A"/>
+      <!-- Left scale pan -->
+      <path d="M-18,0 L-22,8 L-14,8 Z" fill="none" stroke="#C41E3A" stroke-width="0.8"/>
+      <!-- Right scale pan -->
+      <path d="M18,0 L14,8 L22,8 Z" fill="none" stroke="#C41E3A" stroke-width="0.8"/>
+    </g>
+  </g>
+</svg>
