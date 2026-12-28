@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "New Tab Dashboard",
+  "version": "1.0.0",
+  "description": "Personal metrics, a daily to-do list and monthly goals on every new tab.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlv5WG9/gaFjNfFCMIMDT7jxk77HFQkyNPLc8urypIjsWPKcBObjuArSarPcMQE2VJXdDLnyAgy53O3rtvIi4YePFO17ZhOdro8ODudiRcP1eZxYpc+qNbGzkwpOOhUYZYHP16xy99/9mm30QNa8BClBbNCgUZyEn/TWPO025MdRAUVlhsLIQRKp8BqBCejr6wwVr//56a7SiBzhZrIWj67CKtTx9eq1HFG5xDWG1UAPfkW4rE5u8Hm4FhrFBLI/rYbtdhhccm9Tv8c0CMNLWn/8h0/co8Pd2JFEBLFb+UX39Eg+UxHC682bk/jlnvhB3rXy7rZwMciIo92kP2VceywIDAQAB",
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "Dashboard settings" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["storage", "unlimitedStorage", "identity", "alarms", "scripting"],
+  "host_permissions": [
+    "https://www.googleapis.com/*",
+    "https://gmail.googleapis.com/*",
+    "https://api.github.com/*",
+    "https://substack.com/api/*"
+  ],
+  "optional_host_permissions": ["https://x.com/*", "https://www.instagram.com/*"]
+}

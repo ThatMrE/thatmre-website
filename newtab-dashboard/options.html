@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard settings</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>Dashboard settings</h1>
+  <p>Everything is stored on this computer. The to-do list, goals and hand-entered numbers work without connecting anything.</p>
+
+  <section>
+    <h2>Google: words, emails, meetings, YouTube</h2>
+    <p>The README walks through creating a client ID, about ten minutes, once. Google will ask for this redirect address:</p>
+    <div class="row"><input id="redirect" readonly aria-label="Redirect address"><button type="button" id="copy">Copy</button></div>
+    <label>Client ID <input name="clientId" placeholder="...apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+    <ul id="accounts"></ul>
+    <button type="button" id="connect">Connect a Google account</button>
+  </section>
+
+  <section>
+    <h2>GitHub: lines of code</h2>
+    <label>Access token <input name="github.token" type="password" autocomplete="off"></label>
+    <label>Also count commits by these emails <input name="github.extraEmails" placeholder="Separate with commas" autocomplete="off"></label>
+    <label>Skip commits above this many lines <input name="github.maxCommitLines" type="number" min="0"></label>
+  </section>
+
+  <section>
+    <h2>Profiles</h2>
+    <label>LinkedIn <input name="social.linkedin" placeholder="Name in your profile address" autocomplete="off"></label>
+    <p class="note">LinkedIn bans extensions that read its pages, so click the number on the dashboard to update it.</p>
+    <label>X <input name="social.x" placeholder="@handle" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="autoRead.x"> Update when I visit my own X profile</label>
+    <label>Substack <input name="social.substack" placeholder="@handle" autocomplete="off"></label>
+    <label>Instagram <input name="social.instagram" placeholder="@handle" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="autoRead.instagram"> Update when I visit my own Instagram profile</label>
+    <label>YouTube <input name="social.youtube" placeholder="@handle" autocomplete="off"></label>
+  </section>
+
+  <section>
+    <h2>Calendar week</h2>
+    <label>Starts on <select name="weekStart"><option value="1">Monday</option><option value="0">Sunday</option></select></label>
+  </section>
+
+  <section>
+    <h2>Backup</h2>
+    <p>Removing the extension deletes its data. The backup leaves out your GitHub token.</p>
+    <div class="row"><button type="button" id="export">Download backup</button><button type="button" id="import">Restore backup</button><input type="file" id="file" accept="application/json" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="options.js"></script>
+</body>
+</html>

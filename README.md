@@ -47,6 +47,10 @@ python blender/make_sprite.py /tmp/tetrad-frames
 
 `build_tetrad.py` also runs inside the Blender app: `blender -b -P blender/build_tetrad.py -- --render /tmp/tetrad-frames`.
 
+## New tab dashboard
+
+`newtab-dashboard/` is a separate Chrome extension with its own [README](newtab-dashboard/README.md). The site does not use it.
+
 ## Third-party code
 
 `vendor/strudel-web-1.4.0/` is an unmodified copy of [`@strudel/web`](https://www.npmjs.com/package/@strudel/web) 1.4.0, licensed AGPL-3.0-or-later (its `LICENSE` is in that folder; source at https://codeberg.org/uzu/strudel). The rest of this repository is MIT.
