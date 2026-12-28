@@ -1,4 +1,4 @@
-import { addSeries, dayKey, syncWindow } from './lib/dates.js';
+import { addSeries, dayKey, recentWindow, syncWindow } from './lib/dates.js';
 import { authorize, docWords, meetings, sentMail, whoAmI, youtubeSubscribers } from './lib/google.js';
 import { linesAdded } from './lib/github.js';
 import { substackFollowers } from './lib/substack.js';
@@ -19,13 +19,14 @@ async function googleToken(clientId, email) {
   return fresh.token;
 }
 
-const setStatus = (key, error) =>
-  update('status', (s) => { s[key] = { ok: !error, at: Date.now(), error: error || '' }; });
+const setStatus = (key, error, more = false) =>
+  update('status', (s) => { s[key] = { ok: !error, at: Date.now(), error: error || '', more }; });
 
+// fn returns true when there is older data still to fetch.
 async function attempt(key, fn) {
   try {
-    await fn();
-    await setStatus(key);
+    const more = await fn();
+    await setStatus(key, '', more === true);
   } catch (e) {
     await setStatus(key, e.message || String(e));
   }
@@ -52,11 +53,13 @@ async function syncAll() {
     };
     await Promise.all([
       attempt(`emails:${email}`, withToken(async (t) => {
-        const seen = (await load('cache')).cache.mail[email] || {};
+        const saved = (await load('cache')).cache.mail[email] || {};
+        const seen = saved.ids ? saved : { ids: saved }; // version 1.0 stored the ids alone
         try {
           const res = await sentMail(t, seen, window);
           more ||= res.more;
           await saveSeries('emails', email, res.days);
+          return res.more;
         } finally {
           await update('cache', (c) => { c.mail[email] = seen; });
         }
@@ -93,11 +96,17 @@ async function syncAll() {
   await Promise.all([
     ...google,
     settings.github.token && attempt('code', async () => {
-      const days = await linesAdded(settings.github.token, window, {
-        extraEmails: settings.github.extraEmails.split(/[\s,]+/).filter(Boolean),
-        maxCommitLines: Number(settings.github.maxCommitLines) || 0,
-      });
+      const { token, extraEmails, maxCommitLines } = settings.github;
+      const options = { extraEmails: extraEmails.split(/[\s,]+/).filter(Boolean), maxCommitLines: Number(maxCommitLines) || 0 };
+      // Reading a whole year of commits is slow, so do it once a day and only refresh recent days in between.
+      const done = JSON.stringify([dayKey(now), settings.weekStart, options]);
+      const { cache, series } = await load('cache', 'series');
+      const full = cache.code.done !== done || !series.code.github;
+      const range = full ? window : recentWindow(now, settings.weekStart);
+      const days = await linesAdded(token, range, options);
+      if (!full) for (const [d, n] of Object.entries(series.code.github)) if (d < dayKey(range.start)) days[d] = n;
       await saveSeries('code', 'github', days);
+      await update('cache', (c) => { c.code = { done }; });
     }),
     settings.social.substack && attempt('substack', async () => {
       const r = await substackFollowers(settings.social.substack);

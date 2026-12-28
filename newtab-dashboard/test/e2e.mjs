@@ -26,7 +26,7 @@ try {
 
   await sw.evaluate(() => {
     const now = Date.now(), H = 36e5, D = 24 * H;
-    const mail = Array.from({ length: 260 }, (_, i) => ({ id: `m${i}`, at: now - i * 3.1 * H }));
+    const mail = Array.from({ length: 1400 }, (_, i) => ({ id: `m${i}`, at: now - (i * (now - new Date(new Date().getFullYear(), 0, 1))) / 1400 }));
     let docSize = 1000, docTime = now - 5 * D;
     self.bumpDoc = (n) => { docSize += n; docTime = Date.now(); };
     self.failGitHub = false;
@@ -85,6 +85,26 @@ try {
   await sw.evaluate(() => self.bumpDoc(750));
   await page.locator('#sync').click();
   await until(async () => (await metric('words').textContent()) === '750', 'words after an edit');
+
+  // The year is backfilled in steps, then later code syncs keep the older days.
+  const year = (m) => page.locator(`[data-metric="${m}"] .periods dd`).nth(2);
+  await page.locator('[data-metric="emails"]').getByText('Still counting earlier this year').waitFor();
+  await until(async () => {
+    await page.locator('#sync').click({ timeout: 500 }).catch(() => {});
+    return (await stored('status'))['emails:me@example.com'].more === false;
+  }, 'mail backfill');
+  await page.getByText('Still counting earlier this year').waitFor({ state: 'detached' });
+  const thisYear = new Date().getFullYear();
+  const sum = (days) => Object.entries(days).reduce((n, [d, v]) => n + (d.startsWith(thisYear) ? v : 0), 0).toLocaleString('en-US');
+  await until(async () => (await year('emails').textContent()) === sum((await stored('series')).emails['me@example.com']), 'emails this year');
+  await sw.evaluate(async () => {
+    const { series } = await chrome.storage.local.get('series');
+    series.code.github[`${new Date().getFullYear() - 1}-01-05`] = 7; // older than any refresh reaches
+    await chrome.storage.local.set({ series });
+  });
+  await page.locator('#sync').click();
+  await until(async () => page.locator('#sync').isEnabled(), 'sync finished');
+  assert.equal((await stored('series')).code.github[`${thisYear - 1}-01-05`], 7);
 
   // Hand-entered numbers.
   const words = page.locator('[data-metric="words"]');

@@ -13,8 +13,8 @@ export const DEFAULTS = {
   followers: {}, // network -> { count, approx, at, history: { day: count } }
   todos: [], // { id, text, created: day, done: day | null }
   goals: [], // { id, month, title, target, current, metric }
-  status: {}, // source -> { ok, at, error }
-  cache: { mail: {}, docs: {}, calendar: {} }, // per Google account
+  status: {}, // source -> { ok, at, error, more }
+  cache: { mail: {}, docs: {}, calendar: {}, code: {} }, // per Google account, except code
   lastSync: 0,
 };
 

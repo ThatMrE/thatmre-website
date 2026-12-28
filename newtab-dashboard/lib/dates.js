@@ -19,13 +19,21 @@ export const startOfWeek = (d, weekStart = 1) => addDays(d, -((new Date(d).getDa
 export const startOfMonth = (d) => new Date(new Date(d).getFullYear(), new Date(d).getMonth(), 1);
 export const startOfNextMonth = (d) => new Date(new Date(d).getFullYear(), new Date(d).getMonth() + 1, 1);
 
+export const startOfYear = (d) => new Date(new Date(d).getFullYear(), 0, 1);
+
 export const CHART_DAYS = 14;
 
-// The window every source must cover: this week, this month and the 14-day chart. End is exclusive.
-export const syncWindow = (now, weekStart = 1) => ({
+// Covers this week, this month and the 14-day chart. End is exclusive.
+export const recentWindow = (now, weekStart = 1) => ({
   start: new Date(Math.min(startOfWeek(now, weekStart), startOfMonth(now), addDays(now, 1 - CHART_DAYS))),
   end: new Date(Math.max(addDays(startOfWeek(now, weekStart), 7), startOfNextMonth(now))),
 });
+
+// The same, reaching back to January 1.
+export const syncWindow = (now, weekStart = 1) => {
+  const { start, end } = recentWindow(now, weekStart);
+  return { start: new Date(Math.min(start, startOfYear(now))), end };
+};
 
 const sumBetween = (days, from, to) => {
   const a = dayKey(from), b = dayKey(to);
@@ -40,6 +48,8 @@ export const totals = (days, now, weekStart = 1) => {
     day: days[dayKey(now)] || 0,
     week: sumBetween(days, week, addDays(week, 7)),
     month: sumBetween(days, startOfMonth(now), startOfNextMonth(now)),
+    // Ends with this month, like the month total, so it is never the smaller of the two.
+    year: sumBetween(days, startOfYear(now), startOfNextMonth(now)),
     monthToDate: sumBetween(days, startOfMonth(now), addDays(now, 1)),
   };
 };

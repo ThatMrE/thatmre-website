@@ -1,6 +1,6 @@
 # New Tab Dashboard
 
-A Chrome extension that replaces the new tab page with follower counts, words written, emails sent, meetings, lines of code (day, week, month), a daily to-do list and monthly goals. Plain JavaScript, no build step. All data stays in Chrome's storage on your computer.
+A Chrome extension that replaces the new tab page with follower counts, words written, emails sent, meetings, lines of code (day, week, month, year), a daily to-do list and monthly goals. Plain JavaScript, no build step. All data stays in Chrome's storage on your computer.
 
 ## Install
 
@@ -16,7 +16,7 @@ The to-do list, goals and hand-entered numbers work straight away. Click a follo
 |---|---|---|
 | Words written | Growth in Google Docs you edit | Google |
 | Emails sent | Gmail's Sent label. The permission used cannot read message bodies | Google |
-| Meetings | Primary calendar: timed events with someone else invited that you have not declined. Week and month include meetings still to come | Google |
+| Meetings | Primary calendar: timed events with someone else invited that you have not declined. Week, month and year include meetings still to come this month | Google |
 | YouTube | Public subscriber count, which YouTube rounds above 1,000 | Google, plus your handle |
 | Lines of code | Lines added in your commits on GitHub default branches | GitHub token |
 | Substack | Public follower count, not subscribers. Undocumented source, so it may stop working | Your handle |
@@ -27,7 +27,8 @@ It syncs every 30 minutes while Chrome is open, and when you open a tab if the l
 
 Good to know:
 
-- Google Docs has no word history, so words count from the day you connect. Edits between two syncs are credited to the day of the last edit. Cutting text never subtracts. Pasted text counts.
+- Google Docs has no word history, so words count from the day you connect, and this year's total starts there too. Edits between two syncs are credited to the day of the last edit. Cutting text never subtracts. Pasted text counts.
+- The first sync works back to January 1. Sent mail is read at about 250 messages a minute, and its card says so until it has finished.
 - Code on a branch counts once it reaches the default branch. Merge commits and commits above 10,000 added lines are left out. To include commits an AI agent made under its own email, add that email in settings.
 - X's terms also restrict automated reading. The switch is off by default, and only looks at your own profile while you have it open.
 

@@ -95,6 +95,7 @@ function renderMetrics(data, now) {
         all[id][k] = (all[id][k] || 0) + n;
       }))
       : el('button', { type: 'button', class: 'plain', 'aria-label': `Log ${m.unit} by hand`, onclick: () => edit(`log:${id}`) }, '+ Log');
+    const catchingUp = Object.entries(data.status).some(([key, s]) => key.startsWith(`${id}:`) && s.more);
     const off = !connected(id, data.settings);
     return el('div', { class: 'card', 'data-metric': id },
       el('div', { class: 'head' }, el('h2', {}, m.name), log),
@@ -109,7 +110,9 @@ function renderMetrics(data, now) {
         ...recent.map((k) => el('tr', {}, el('th', {}, k), el('td', {}, num(days[k] || 0))))),
       el('dl', { class: 'periods' },
         el('div', {}, el('dt', {}, 'This week'), el('dd', {}, num(t.week))),
-        el('div', {}, el('dt', {}, 'This month'), el('dd', {}, num(t.month)))),
+        el('div', {}, el('dt', {}, 'This month'), el('dd', {}, num(t.month))),
+        el('div', {}, el('dt', {}, 'This year'), el('dd', {}, num(t.year)))),
+      catchingUp && el('div', { class: 'note' }, 'Still counting earlier this year'),
       off && el('div', { class: 'note' }, el('a', { href: 'options.html' }, id === 'code' ? 'Connect GitHub' : 'Connect Google'), ' to fill this in automatically'));
   }));
 }

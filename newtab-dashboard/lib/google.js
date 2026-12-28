@@ -36,36 +36,41 @@ export async function authorize(clientId, { email, interactive }) {
 
 export const whoAmI = (token) => request('https://www.googleapis.com/oauth2/v3/userinfo', { token });
 
-// Sent mail. The metadata scope cannot read message bodies. `cache` maps message id -> day.
-const MAX_NEW_MESSAGES = 250;
-export async function sentMail(token, cache, { start }) {
+// Sent mail. The metadata scope cannot read message bodies.
+// `state`: { ids: { messageId: day }, from } where `from` is set once everything back to that day is counted.
+const MAX_NEW_MESSAGES = 250; // per run, to stay inside Gmail's per-minute quota
+export async function sentMail(token, state, { start }) {
   const base = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
   const from = dayKey(start);
-  const seen = {};
-  const days = {};
+  const ids = (state.ids ??= {});
+  const complete = Boolean(state.from && state.from <= from);
+  state.from = null; // a run that stops half way leaves a gap, so the next one must look at everything
   let pageToken = '', budget = MAX_NEW_MESSAGES, more = false;
   do {
     const list = await request(`${base}?labelIds=SENT&maxResults=100${pageToken && `&pageToken=${pageToken}`}`, { token });
-    const ids = (list.messages || []).map((m) => m.id);
-    let fresh = ids.filter((id) => !cache[id]);
+    const page = (list.messages || []).map((m) => m.id);
+    let fresh = page.filter((id) => !ids[id]);
+    // Newest first: with no gaps behind us, a page of known messages means the rest are known too.
+    const caughtUp = complete && !fresh.length;
     if (fresh.length > budget) { fresh = fresh.slice(0, budget); more = true; }
     budget -= fresh.length;
     await mapLimit(fresh, 4, async (id) => {
       try {
         const m = await request(`${base}/${id}?format=minimal&fields=id,internalDate`, { token });
-        cache[id] = dayKey(Number(m.internalDate));
+        ids[id] = dayKey(Number(m.internalDate));
       } catch (e) {
         if (e.status !== 404) throw e; // deleted since we listed it
       }
     });
-    for (const id of ids) if (cache[id]) seen[id] = cache[id];
-    // Newest first: once a page reaches back past the window, we have everything.
-    const done = ids.some((id) => cache[id] && cache[id] < from);
+    const done = caughtUp || page.some((id) => ids[id] && ids[id] < from);
     pageToken = done || more ? '' : list.nextPageToken || '';
   } while (pageToken);
-  for (const d of Object.values(seen)) if (d >= from) days[d] = (days[d] || 0) + 1;
-  // While still catching up, keep everything already fetched so the next run continues from there.
-  if (!more) for (const id of Object.keys(cache)) if (!seen[id]) delete cache[id];
+  const days = {};
+  for (const [id, d] of Object.entries(ids)) {
+    if (d >= from) days[d] = (days[d] || 0) + 1;
+    else if (!more) delete ids[id];
+  }
+  if (!more) state.from = from;
   return { days, more };
 }
 

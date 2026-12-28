@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, addSeries, dayKey, startOfWeek, syncWindow, totals } from '../lib/dates.js';
+import { addDays, addSeries, dayKey, recentWindow, startOfWeek, syncWindow, totals } from '../lib/dates.js';
 import { countWords, docWords, isMeeting, meetings, sentMail } from '../lib/google.js';
 import { linesAdded } from '../lib/github.js';
 import { cleanHandle } from '../lib/store.js';
@@ -11,18 +11,20 @@ const stubFetch = (t, fn) => t.mock.method(globalThis, 'fetch', async (url, init
 const now = new Date(2026, 6, 15, 12); // Wednesday
 
 test('totals split day, week and month', () => {
-  const days = { '2026-07-15': 5, '2026-07-13': 3, '2026-07-12': 7, '2026-07-01': 1, '2026-06-30': 100, '2026-07-31': 2, '2026-08-01': 50 };
-  assert.deepEqual(totals(days, now, 1), { day: 5, week: 8, month: 18, monthToDate: 16 });
+  const days = { '2026-07-15': 5, '2026-07-13': 3, '2026-07-12': 7, '2026-07-01': 1, '2026-06-30': 100, '2026-07-31': 2, '2026-08-01': 50, '2026-01-01': 1, '2025-12-31': 9 };
+  assert.deepEqual(totals(days, now, 1), { day: 5, week: 8, month: 18, year: 119, monthToDate: 16 });
   assert.equal(totals(days, now, 0).week, 15);
 });
 
 test('weeks start correctly on a Sunday, and the window covers week, month and chart', () => {
   assert.equal(dayKey(startOfWeek(new Date(2026, 6, 19), 1)), '2026-07-13');
   assert.equal(dayKey(startOfWeek(new Date(2026, 6, 19), 0)), '2026-07-19');
-  const w = syncWindow(new Date(2026, 6, 31), 1); // week runs into August
+  const w = recentWindow(new Date(2026, 6, 31), 1); // week runs into August
   assert.equal(dayKey(w.start), '2026-07-01');
   assert.equal(dayKey(w.end), '2026-08-03');
-  assert.equal(dayKey(syncWindow(new Date(2026, 6, 2)).start), '2026-06-19');
+  assert.equal(dayKey(recentWindow(new Date(2026, 6, 2)).start), '2026-06-19');
+  assert.equal(dayKey(syncWindow(now).start), '2026-01-01');
+  assert.equal(dayKey(syncWindow(new Date(2026, 0, 2)).start), '2025-12-20');
   assert.equal(dayKey(addDays(new Date(2026, 11, 31), 1)), '2027-01-01');
   assert.deepEqual(addSeries({ a: 1 }, { a: 2, b: 1 }, undefined), { a: 3, b: 1 });
 });
@@ -61,10 +63,11 @@ test('meetings follow pages', async (t) => {
 
 test('sent mail stops at the window, caches, and catches up over several runs', async (t) => {
   const all = Array.from({ length: 700 }, (_, i) => ({ id: `m${i}`, at: +now - i * 36e5 * 2 })); // 12 a day
-  let gets = 0;
+  let gets = 0, lists = 0;
   stubFetch(t, (u) => {
     const id = u.pathname.split('/messages/')[1];
     if (id) { gets++; return json({ id, internalDate: String(all.find((m) => m.id === id).at) }); }
+    lists++;
     const from = Number(u.searchParams.get('pageToken') || 0);
     return json({ messages: all.slice(from, from + 100).map(({ id }) => ({ id })), nextPageToken: from + 100 < 700 ? String(from + 100) : undefined });
   });
@@ -76,9 +79,17 @@ test('sent mail stops at the window, caches, and catches up over several runs', 
   assert.equal(second.more, false);
   const expected = all.filter((m) => m.at >= +window.start).length;
   assert.equal(Object.values(second.days).reduce((a, b) => a + b), expected);
-  gets = 0;
+  gets = lists = 0;
+  all.unshift({ id: 'new', at: +now + 1000 });
+  const third = await sentMail('t', cache, window);
+  assert.deepEqual([gets, lists], [1, 2]); // the new one, then a page of known messages ends it
+  assert.equal(Object.values(third.days).reduce((a, b) => a + b), expected + 1);
+
+  // An interrupted run may leave a gap, so the next one must not stop at the first known page.
+  cache.from = null;
+  delete cache.ids.m250;
   await sentMail('t', cache, window);
-  assert.equal(gets, 0);
+  assert.ok(cache.ids.m250);
 });
 
 test('doc words: first sync is a baseline, then growth counts on the day of the edit', async (t) => {
