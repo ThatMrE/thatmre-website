@@ -18,6 +18,8 @@ h1 { font-size: 26px; }
 .network form { display: flex; gap: 6px; height: 34px; }
 .network form input { width: 100%; }
 
+.posts { margin-top: 10px; font-size: 13px; }
+
 #metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .today { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
 .today b { font-weight: 500; font-size: 40px; line-height: 1.15; }

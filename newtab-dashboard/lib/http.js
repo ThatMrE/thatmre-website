@@ -20,7 +20,7 @@ export async function request(url, { token, method = 'GET', body, as = 'json', t
     if (res.ok) return as === 'text' ? res.text() : res.json();
     const err = (await res.json().catch(() => ({}))) || {};
     const detail = err.error || {};
-    const e = new HttpError(res.status, detail.errors?.[0]?.reason || detail.status, detail.message || err.message);
+    const e = new HttpError(res.status, detail.errors?.[0]?.reason || detail.status, detail.message || err.message || err.errors?.[0]?.message);
     if (i >= tries || !(isRateLimit(e) || res.status >= 500)) throw e;
     await sleep(1000 * 2 ** i);
   }

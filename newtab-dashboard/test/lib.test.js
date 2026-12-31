@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, addSeries, dayKey, recentWindow, startOfWeek, syncWindow, totals } from '../lib/dates.js';
 import { countWords, docWords, isMeeting, meetings, sentMail } from '../lib/google.js';
+import { postMetrics } from '../lib/buffer.js';
 import { linesAdded } from '../lib/github.js';
 import { cleanHandle } from '../lib/store.js';
 import '../content/parse.js';
@@ -135,4 +136,26 @@ test('lines of code skip merges, duplicates, huge commits and idle repositories'
   const days = await linesAdded('t', syncWindow(now), { extraEmails: ['bot@example.com'], maxCommitLines: 10000 });
   assert.deepEqual(days, { '2026-07-15': 15 });
   assert.ok(!asked.includes('old'));
+});
+
+test('Buffer posts add up per network and stay inside the free 31 days', async (t) => {
+  const asked = [];
+  stubFetch(t, (u, init) => {
+    const { query, variables: v } = JSON.parse(init.body);
+    asked.push(query);
+    if (query.includes('organizations')) return json({ data: { account: { organizations: [{ id: 'o' }] } } });
+    if (query.includes('channels(')) return json({ data: { channels: [{ id: 'a', service: 'twitter' }, { id: 'b', service: 'mastodon' }, { id: 'c', service: 'twitter' }] } });
+    assert.ok(now - Date.parse(v.start) < 31 * 864e5);
+    assert.deepEqual([v.c0, v.c1, v.c2], ['a', 'c', undefined]);
+    return json({ data: {
+      m0: { metrics: [{ type: 'postCount', value: 2 }, { type: 'impressions', value: 100 }, { type: 'clicks', value: 9 }] },
+      m1: { metrics: [{ type: 'postCount', value: 1 }, { type: 'reactions', value: 0 }] } } });
+  });
+  assert.deepEqual(await postMetrics('t', now), { x: { posts: 3, impressions: 100, reactions: 0 } });
+  assert.equal(asked.length, 3);
+});
+
+test('Buffer errors inside a 200 response are reported', async (t) => {
+  stubFetch(t, () => json({ data: null, errors: [{ message: 'Not authorized' }] }));
+  await assert.rejects(postMetrics('t', now), /Not authorized/);
 });

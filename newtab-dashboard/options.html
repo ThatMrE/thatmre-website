@@ -29,6 +29,12 @@
   </section>
 
   <section>
+    <h2>Buffer: post performance</h2>
+    <p>Posts, impressions, reactions and comments for the last 30 days, shown under each follower count. Buffer does not share follower counts. Create a key in Buffer under Settings, API.</p>
+    <label>API key <input name="buffer.token" type="password" autocomplete="off"></label>
+  </section>
+
+  <section>
     <h2>Profiles</h2>
     <label>LinkedIn <input name="social.linkedin" placeholder="Name in your profile address" autocomplete="off"></label>
     <p class="note">LinkedIn bans extensions that read its pages, so click the number on the dashboard to update it.</p>
@@ -47,7 +53,7 @@
 
   <section>
     <h2>Backup</h2>
-    <p>Removing the extension deletes its data. The backup leaves out your GitHub token.</p>
+    <p>Removing the extension deletes its data. The backup leaves out your GitHub token and Buffer key.</p>
     <div class="row"><button type="button" id="export">Download backup</button><button type="button" id="import">Restore backup</button><input type="file" id="file" accept="application/json" hidden></div>
   </section>
 </main>

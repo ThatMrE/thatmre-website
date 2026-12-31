@@ -21,6 +21,7 @@ The to-do list, goals and hand-entered numbers work straight away. Click a follo
 | Lines of code | Lines added in your commits on GitHub default branches | GitHub token |
 | Substack | Public follower count, not subscribers. Undocumented source, so it may stop working | Your handle |
 | X, Instagram | By hand, or read from your own profile page when you visit it | Optional switch in settings |
+| Post performance | Posts, impressions, reactions and comments over 30 days, for channels in Buffer | Buffer key |
 | LinkedIn | By hand. LinkedIn [bans extensions that read its pages](https://www.linkedin.com/help/linkedin/answer/a1341387) | None |
 
 It syncs every 30 minutes while Chrome is open, and when you open a tab if the last sync is over 10 minutes old.
@@ -47,6 +48,10 @@ A work account may need its administrator to allow the app.
 ## Connect GitHub
 
 Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to all repositories and read-only **Contents** permission, then paste it into settings. A fine-grained token covers one owner. To count several organisations, use a [classic token](https://github.com/settings/tokens/new) with the `repo` scope, which can also write, so guard it accordingly.
+
+## Connect Buffer
+
+Create an API key at [publish.buffer.com/settings/api](https://publish.buffer.com/settings/api), with permission to read insights if it asks, and paste it into settings. Buffer updates its numbers about once a day and limits requests, so the dashboard asks every six hours. Buffer has no follower counts.
 
 ## Tests
 

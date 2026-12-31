@@ -5,12 +5,14 @@ export const DEFAULTS = {
     accounts: [], // Google account emails
     weekStart: 1,
     github: { token: '', extraEmails: '', maxCommitLines: 10000 },
+    buffer: { token: '' },
     social: { linkedin: '', x: '', substack: '', instagram: '', youtube: '' },
     autoRead: { x: false, instagram: false },
   },
   series: { words: {}, emails: {}, meetings: {}, code: {} }, // metric -> source -> { day: count }
   manual: { words: {}, emails: {}, meetings: {}, code: {} }, // metric -> { day: count }
   followers: {}, // network -> { count, approx, at, history: { day: count } }
+  posts: {}, // network -> { posts, impressions, reactions, comments } over the last 30 days, from Buffer
   todos: [], // { id, text, created: day, done: day | null }
   goals: [], // { id, month, title, target, current, metric }
   status: {}, // source -> { ok, at, error, more }
@@ -23,7 +25,7 @@ const withDefaults = (key, value) => {
   if (value === undefined) return base;
   if (Array.isArray(base) || typeof base !== 'object') return value;
   const out = { ...base, ...value };
-  if (key === 'settings') for (const k of ['github', 'social', 'autoRead']) out[k] = { ...base[k], ...value[k] };
+  if (key === 'settings') for (const k of ['github', 'buffer', 'social', 'autoRead']) out[k] = { ...base[k], ...value[k] };
   return out;
 };
 
@@ -51,6 +53,8 @@ export const NETWORKS = {
   instagram: { name: 'Instagram', url: (h) => `https://www.instagram.com/${h}/` },
   youtube: { name: 'YouTube', url: (h) => `https://www.youtube.com/@${h}` },
 };
+
+export const hasSources = (s) => Boolean(s.accounts.length || s.github.token || s.buffer.token || s.social.substack);
 
 export const METRICS = {
   words: { name: 'Words written', unit: 'words' },

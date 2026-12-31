@@ -1,5 +1,5 @@
 import { addDays, addSeries, CHART_DAYS, dayKey, monthKey, startOfDay, totals } from './lib/dates.js';
-import { load, METRICS, NETWORKS, recordFollowers, update } from './lib/store.js';
+import { hasSources, load, METRICS, NETWORKS, recordFollowers, update } from './lib/store.js';
 
 const STALE_MS = 10 * 60 * 1000;
 const $ = (id) => document.getElementById(id);
@@ -40,7 +40,18 @@ function miniForm(label, props, save) {
   return form;
 }
 
-function renderFollowers({ settings, followers }, now) {
+const count = (n, one) => `${n >= 10000 ? n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 }) : num(n)} ${one}${n === 1 ? '' : 's'}`;
+
+// Post performance from Buffer, under the follower count.
+function postLines(p) {
+  const line = (...keys) => keys.filter(([k]) => p[k] != null).map(([k, one]) => count(p[k], one)).join(', ');
+  return el('div', { class: 'posts' },
+    el('div', { class: 'note' }, 'Last 30 days'),
+    el('div', {}, line(['posts', 'post'], ['impressions', 'impression'])),
+    el('div', {}, line(['reactions', 'reaction'], ['comments', 'comment'])));
+}
+
+function renderFollowers({ settings, followers, posts }, now) {
   $('followers').replaceChildren(...Object.entries(NETWORKS).map(([id, net]) => {
     const f = followers[id];
     const handle = settings.social[id];
@@ -63,6 +74,7 @@ function renderFollowers({ settings, followers }, now) {
         : ref === dayKey(f.at) ? 'Tracking from today'
         : `${diff > 0 ? '+' : diff < 0 ? '\u2212' : ''}${diff ? num(Math.abs(diff)) : 'No change'} since ${when(fromKey(ref), { month: 'short', day: 'numeric' })}`));
     }
+    if (settings.buffer.token && posts[id]) box.append(postLines(posts[id]));
     return box;
   }));
 }
@@ -174,9 +186,9 @@ function renderGoals(data, now) {
   copy.onclick = () => update('goals', (all) => [...all, ...all.filter((g) => g.month === last).map((g) => ({ ...g, id: crypto.randomUUID(), month, current: 0 }))]);
 }
 
-const SOURCE_NAMES = { emails: 'Sent mail', meetings: 'Calendar', words: 'Google Docs', code: 'GitHub', youtube: 'YouTube', substack: 'Substack' };
+const SOURCE_NAMES = { emails: 'Sent mail', meetings: 'Calendar', words: 'Google Docs', code: 'GitHub', youtube: 'YouTube', substack: 'Substack', buffer: 'Buffer' };
 function renderStatus({ settings, status, lastSync }, now) {
-  const configured = settings.accounts.length || settings.github.token || settings.social.substack;
+  const configured = hasSources(settings);
   $('sync').hidden = !configured;
   if (!$('sync').disabled) $('synced').textContent = lastSync && configured ? `Synced ${new Date(lastSync).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : '';
   const errors = new Map();
@@ -249,4 +261,4 @@ chrome.storage.onChanged.addListener((_, area) => {
 setInterval(render, 30000);
 
 const { settings, lastSync } = await render();
-if ((settings.accounts.length || settings.github.token || settings.social.substack) && Date.now() - lastSync > STALE_MS) sync();
+if (hasSources(settings) && Date.now() - lastSync > STALE_MS) sync();

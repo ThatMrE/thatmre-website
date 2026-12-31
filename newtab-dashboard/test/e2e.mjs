@@ -45,6 +45,14 @@ try {
       if (p.endsWith('/drive/v3/files')) return json({ files: [{ id: 'd', createdTime: '2020-01-01T00:00:00Z', modifiedTime: new Date(docTime).toISOString(), ownedByMe: true, lastModifyingUser: { me: true } }] });
       if (p.includes('/channels')) return json({ items: [{ statistics: { subscriberCount: '1840' } }] });
       if (u.host === 'substack.com') return json({ followerCount: 2315 });
+      if (u.host === 'api.buffer.com') {
+        self.bufferCalls = (self.bufferCalls || 0) + 1;
+        const { query } = JSON.parse(init.body);
+        if (query.includes('organizations')) return json({ data: { account: { organizations: [{ id: 'o' }] } } });
+        if (query.includes('channels(')) return json({ data: { channels: [{ id: 'a', service: 'twitter' }, { id: 'b', service: 'linkedin' }] } });
+        const m = (posts, impressions, reactions, comments) => ({ metrics: Object.entries({ postCount: posts, impressions, reactions, comments }).map(([type, value]) => ({ type, value })) });
+        return json({ data: { m0: m(31, 48210, 905, 1), m1: m(4, 3890, 61, 5) } });
+      }
       if (u.host === 'api.github.com') {
         if (self.failGitHub) return json({ message: 'Bad credentials' }, 401);
         if (!JSON.parse(init.body).variables.name) return json({ data: { viewer: { id: 'u', repositories: { pageInfo: {}, nodes: [{ name: 'r', owner: { login: 'me' }, pushedAt: new Date().toISOString() }] } } } });
@@ -73,6 +81,7 @@ try {
   await set('social.substack', '@someone');
   await set('social.youtube', '@someone');
   await set('github.token', 'fake');
+  await set('buffer.token', 'fake');
   await set('clientId', 'fake.apps.googleusercontent.com');
   await opt.getByRole('button', { name: 'Connect a Google account' }).click();
   await opt.getByRole('button', { name: 'Disconnect me@example.com' }).waitFor();
@@ -120,6 +129,10 @@ try {
   }
   await page.getByText('2,315', { exact: true }).waitFor(); // Substack
   await page.getByText('1,840', { exact: true }).waitFor(); // YouTube
+
+  await page.getByText('31 posts, 48.2K impressions').waitFor(); // Buffer
+  await page.getByText('905 reactions, 1 comment', { exact: true }).waitFor();
+  assert.equal(await sw.evaluate(() => self.bufferCalls), 3); // several syncs so far, one Buffer fetch
 
   // To-dos, including carry-over and yesterday's finished ones leaving.
   for (const t of ['Draft chapter four', 'Send the cohort update', '<img src=x onerror=alert(1)>']) {

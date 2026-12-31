@@ -1,10 +1,13 @@
 import { addSeries, dayKey, recentWindow, syncWindow } from './lib/dates.js';
 import { authorize, docWords, meetings, sentMail, whoAmI, youtubeSubscribers } from './lib/google.js';
+import { postMetrics } from './lib/buffer.js';
 import { linesAdded } from './lib/github.js';
 import { substackFollowers } from './lib/substack.js';
 import { load, recordFollowers, update } from './lib/store.js';
 
 const SYNC_MINUTES = 30;
+// Buffer refreshes its numbers daily and allows few requests a month, so ask less often.
+const BUFFER_MS = { ok: 6 * 36e5, failed: 36e5 };
 
 // Google tokens stay in session storage: in memory only, gone when Chrome closes.
 const tokenKey = (email) => `token:${email}`;
@@ -36,7 +39,7 @@ const saveSeries = (metric, source, days) => update('series', (s) => { s[metric]
 
 async function syncAll() {
   const now = new Date();
-  const { settings } = await load('settings');
+  const { settings, status } = await load('settings', 'status');
   const window = syncWindow(now, settings.weekStart);
   let more = false;
 
@@ -107,6 +110,9 @@ async function syncAll() {
       if (!full) for (const [d, n] of Object.entries(series.code.github)) if (d < dayKey(range.start)) days[d] = n;
       await saveSeries('code', 'github', days);
       await update('cache', (c) => { c.code = { done }; });
+    }),
+    settings.buffer.token && !(now - status.buffer?.at < BUFFER_MS[status.buffer?.ok ? 'ok' : 'failed']) && attempt('buffer', async () => {
+      await chrome.storage.local.set({ posts: await postMetrics(settings.buffer.token, now) });
     }),
     settings.social.substack && attempt('substack', async () => {
       const r = await substackFollowers(settings.social.substack);

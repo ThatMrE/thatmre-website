@@ -50,11 +50,13 @@ async function saveField(f) {
   await update('settings', (s) => { if (b) s[a][b] = value; else s[a] = value; });
   // A different handle is a different audience, so its history starts over.
   if (a === 'social' && before.social[b] && before.social[b] !== value) await update('followers', (all) => { delete all[b]; });
-  if (b === 'token' || a === 'social') await update('status', (s) => { delete s[b === 'token' ? 'code' : b]; });
-  if (b === 'token' && !value) await update('series', (s) => { s.code = {}; });
+  const source = { 'github.token': 'code', 'buffer.token': 'buffer' }[f.name] || (a === 'social' && b);
+  if (source) await update('status', (s) => { delete s[source]; });
+  if (f.name === 'github.token' && !value) await update('series', (s) => { s.code = {}; });
+  if (f.name === 'buffer.token') await chrome.storage.local.remove('posts');
   if (a === 'autoRead') await send({ type: 'applyReaders' });
   toast('Saved');
-  if (a === 'github' || a === 'social' || a === 'weekStart') send({ type: 'sync' }).catch(() => {});
+  if (a === 'github' || a === 'buffer' || a === 'social' || a === 'weekStart') send({ type: 'sync' }).catch(() => {});
 }
 for (const f of fields) f.onchange = () => saveField(f).catch((e) => toast(e.message));
 
@@ -79,6 +81,7 @@ const BACKUP = ['settings', 'series', 'manual', 'followers', 'todos', 'goals'];
 $('export').onclick = async () => {
   const data = await load(...BACKUP);
   data.settings.github.token = '';
+  data.settings.buffer.token = '';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   a.download = `dashboard-backup-${dayKey(new Date())}.json`;
@@ -100,9 +103,10 @@ $('file').onchange = async (e) => {
     if (!Object.keys(keep).length) throw new Error();
     if (!confirm('Restore this backup? It replaces what is on the dashboard now.')) return;
     if (keep.settings) {
-      // Keep the token already here, and leave page reading off until it is granted again.
+      // Keep the keys already here, and leave page reading off until it is granted again.
       const { settings } = await load('settings');
       keep.settings.github = { ...keep.settings.github, token: settings.github.token };
+      keep.settings.buffer = settings.buffer;
       keep.settings.autoRead = {};
     }
     await chrome.storage.local.set(keep);
