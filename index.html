@@ -183,7 +183,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center 42%;
-    opacity: 0.28;
+    opacity: 0.34;
     z-index: 0;
     pointer-events: none;
   }
@@ -731,6 +731,9 @@
     display: block;
     width: 100%;
     height: auto;
+    max-height: 380px;
+    object-fit: cover;
+    object-position: center;
   }
   .section-photo figcaption {
     padding: 10px 14px 12px;
@@ -742,6 +745,15 @@
   }
   @media (max-width: 800px) {
     #footer { padding: 64px 24px; }
+    .section-photo img { max-height: 240px; }
+    .track {
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      padding: 20px 12px;
+    }
+    .track-face {
+      grid-column: 2;
+    }
   }
 
   /* ── FOOTER ── */
