@@ -11,9 +11,14 @@
 <meta property="og:title" content="MR. E — Musical Identity Package">
 <meta property="og:description" content="Musical identity of MR. E (Elliot Roth): the four-face Tetrad and Evolutionary Electronics — ska-punk, psytrance, drum and bass, and comedic science rap.">
 <meta property="og:url" content="https://thatmre.com/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://thatmre.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crowd watching an electronic music stage illuminated by bright vertical lights">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MR. E — Musical Identity Package">
 <meta name="twitter:description" content="Musical identity of MR. E (Elliot Roth): the four-face Tetrad and Evolutionary Electronics — ska-punk, psytrance, drum and bass, and comedic science rap.">
+<meta name="twitter:image" content="https://thatmre.com/assets/og.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap');
@@ -170,6 +175,32 @@
     align-items: center;
     position: relative;
     overflow: hidden;
+  }
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    opacity: 0.34;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10,10,12,0.42), rgba(10,10,12,0.78) 72%, var(--bg-deep));
+    z-index: 0;
+    pointer-events: none;
+  }
+  #hero-stage,
+  #hero-title,
+  #hero-subtitle,
+  #hero .cta {
+    position: relative;
+    z-index: 1;
   }
   #hero-title {
     line-height: 1.15;
@@ -499,14 +530,14 @@
     font-size: 24px;
     color: var(--text-dim);
   }
-  .track-info h4 {
+  .track-info h3 {
     font-size: 16px;
     margin-bottom: 4px;
   }
-  .track.ego-track .track-info h4 { color: var(--ego-gold); }
-  .track.agape-track .track-info h4 { color: var(--agape-teal); }
-  .track.discern-track .track-info h4 { color: var(--discern-white); }
-  .track.justice-track .track-info h4 { color: var(--justice-red); }
+  .track.ego-track .track-info h3 { color: var(--ego-gold); }
+  .track.agape-track .track-info h3 { color: var(--agape-teal); }
+  .track.discern-track .track-info h3 { color: var(--discern-white); }
+  .track.justice-track .track-info h3 { color: var(--justice-red); }
 
   .track-info p {
     font-size: 13px;
@@ -591,7 +622,7 @@
     background: rgba(255,255,255,0.04);
     border-color: var(--active-color);
   }
-  .merch-item h4 {
+  .merch-item h3 {
     font-size: 13px;
     margin-bottom: 8px;
     color: var(--text-primary);
@@ -689,6 +720,44 @@
     animation: glow-pulse 3s ease-in-out infinite;
   }
 
+  /* ── SECTION PHOTOS ── */
+  .section-photo {
+    margin: 0 auto 40px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: #050507;
+    overflow: hidden;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .section-photo img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 420px;
+  }
+  .section-photo figcaption {
+    padding: 10px 14px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  @media (max-width: 800px) {
+    #footer { padding: 64px 24px; }
+    .section-photo { width: 100%; }
+    .section-photo img { width: 100%; max-height: 260px; object-fit: contain; }
+    .track {
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      padding: 20px 12px;
+    }
+    .track-face {
+      grid-column: 2;
+    }
+  }
+
   /* ── FOOTER ── */
   #footer {
     padding: 80px 60px;
@@ -702,6 +771,22 @@
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--text-dim);
+  }
+  #footer .photo-credits {
+    max-width: 720px;
+    margin: 20px auto 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+  #footer .photo-credits a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* ── LOGO WORDMARK ── */
@@ -766,8 +851,10 @@
   </div>
 </div>
 
+<main id="main">
 <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
 <section id="hero">
+  <img class="hero-photo" src="/assets/electronic-music-stage.webp" width="1600" height="1067" alt="Crowd watching an electronic music stage illuminated by bright vertical lights">
   <div id="hero-stage">
     <div class="tetrad-head" id="hero-head" data-live tabindex="0" role="slider"
          aria-label="The Tetrad mask. Turn it to change the music." aria-orientation="horizontal"
@@ -891,6 +978,10 @@
 <section class="section" id="sonic" data-face="agape">
   <div class="section-number">03 &mdash; Sonic Identity</div>
   <h2 class="section-title">Evolutionary Electronics</h2>
+  <figure class="section-photo">
+    <img src="/assets/modular-synthesizer.webp" width="1600" height="1123" alt="Yellow-framed modular synthesizer filled with knobs and patch cables" loading="lazy">
+    <figcaption>Illustrative modular synthesizer. Photo: Stephen Drake, CC BY 2.0.</figcaption>
+  </figure>
   <div class="two-col">
     <div>
       <div class="prose">
@@ -1035,11 +1126,16 @@
     <p>Four tracks. Four faces. Four genres. Each track composed from the perspective of a single face, using that face's sonic mode, its color palette, and its mode of engagement with the living system. The EP is a rotation of the mask in album form &mdash; ska-punk to psytrance to DnB to the convergence where everything detonates.</p>
   </div>
 
+  <figure class="section-photo">
+    <img src="/assets/gold-saxophone.webp" width="1600" height="1200" alt="Gold saxophone resting in an open instrument case" loading="lazy">
+    <figcaption>Illustrative horn for the ska-punk face of the EP. Photo by Tom Oates, CC BY 3.0.</figcaption>
+  </figure>
+
   <div class="track-list">
     <div class="track ego-track">
       <div class="track-num">01</div>
       <div class="track-info">
-        <h4>"PRIME MOVER"</h4>
+        <h3>"PRIME MOVER"</h3>
         <p>Breakneck ska-punk opener with rapid-fire comedic rap verses about founding biotech companies and the absurdity of venture capital. Horn stabs punctuate punchlines about pipetting at midnight, pitching algae biofuels to people who think photosynthesis is a band, and the evolutionary algorithm in full compete mode. The skanking rhythm is generated by living systems. The crowd is moving before the first verse ends.</p>
       </div>
       <div class="track-face">Ego / Ska-Punk</div>
@@ -1047,7 +1143,7 @@
     <div class="track agape-track">
       <div class="track-num">02</div>
       <div class="track-info">
-        <h4>"SYMBIOGENESIS"</h4>
+        <h3>"SYMBIOGENESIS"</h3>
         <p>Eight-minute psytrance journey. 142 BPM. Minimal vocals &mdash; just breath, texture, and one repeated phrase processed into oblivion. Plant bioelectricity and fermentation rhythms feed the acid line. The build takes four minutes. The drop dissolves everything. Organisms in harmony. The dance floor becomes a biofilm &mdash; individual cells moving as one. Ego death on the dance floor.</p>
       </div>
       <div class="track-face">Agape / Psytrance</div>
@@ -1055,7 +1151,7 @@
     <div class="track discern-track">
       <div class="track-num">03</div>
       <div class="track-info">
-        <h4>"OBSERVATION BIAS"</h4>
+        <h3>"OBSERVATION BIAS"</h3>
         <p>Liquid-to-neuro DnB transition piece. Opens with contemplative liquid drums and clever spoken word dissecting the scientific method &mdash; observation, hypothesis, the moment you realize your control group is more interesting than your experiment. Midway through, the neurofunk kicks in: filthy reese bass, complex breakbeats, vocoded bars about p-values and publication bias. Every sound is measured. Every Amen break is intentional.</p>
       </div>
       <div class="track-face">Discernment / DnB</div>
@@ -1063,7 +1159,7 @@
     <div class="track justice-track">
       <div class="track-num">04</div>
       <div class="track-info">
-        <h4>"ARTICLE ONE"</h4>
+        <h3>"ARTICLE ONE"</h3>
         <p>The anthem. The genre-shifting epic. Builds from silence through all four styles &mdash; a ska guitar upstroke, a psytrance arpeggio, a DnB break &mdash; layering until everything collides. Comedic rap bars drop truth bombs about biological rights, then the comedy stops. The effects cut. The raw, unprocessed voice of Elliot Roth declares what must be declared. Every living system has rights. Every organism deserves protection. The mask comes off metaphorically. Walls shake.</p>
       </div>
       <div class="track-face">Justice / All Genres</div>
@@ -1075,6 +1171,10 @@
 <section class="section" id="live" data-face="agape">
   <div class="section-number">06 &mdash; Live Performance</div>
   <h2 class="section-title">Performance Identity</h2>
+  <figure class="section-photo">
+    <img src="/assets/dj-turntables-mixer.webp" width="1600" height="709" alt="Two DJ turntables with vinyl records on either side of a mixer" loading="lazy">
+    <figcaption>Illustrative DJ decks. Photo: Baskoner, CC BY 3.0.</figcaption>
+  </figure>
   <div class="two-col">
     <div>
       <h3 style="font-size:14px; letter-spacing:0.1em; margin-bottom:20px; color: var(--text-dim);">MASK ROTATION PROTOCOL</h3>
@@ -1155,32 +1255,32 @@
   <div class="merch-grid">
     <div class="merch-item">
       <div style="font-size:36px; margin-bottom:16px; color:var(--ego-gold);">&#9670;</div>
-      <h4>The Tetrad &mdash; Desk Sculpture</h4>
+      <h3>The Tetrad &mdash; Desk Sculpture</h3>
       <p>Miniature four-face mask replica in resin and mycelium composite. Each face hand-finished. Rotates on a magnetic base. Limited edition, numbered.</p>
     </div>
     <div class="merch-item">
       <div style="font-size:36px; margin-bottom:16px;">&#9733;</div>
-      <h4>Face Enamel Pins</h4>
+      <h3>Face Enamel Pins</h3>
       <p>Collect all four. Each pin rendered in its face's color with glow-in-dark enamel. Ego (gold), Agape (teal), Discernment (white), Justice (red). Sold individually or as a set.</p>
     </div>
     <div class="merch-item">
       <div style="font-size:36px; margin-bottom:16px; color:var(--text-dim);">&#9632;</div>
-      <h4>Face Print T-Shirts</h4>
+      <h3>Face Print T-Shirts</h3>
       <p>Four designs. Each shirt features a single face SVG on the chest, printed with metallic or UV-reactive ink on black heavyweight cotton. No logos, no text &mdash; just the face.</p>
     </div>
     <div class="merch-item">
       <div style="font-size:36px; margin-bottom:16px; color:var(--justice-red);">&#9830;</div>
-      <h4>The Mask &mdash; Art Object</h4>
+      <h3>The Mask &mdash; Art Object</h3>
       <p>Full-scale mask replica. Grown from actual mycelium substrate with embedded conductive elements. Each is unique. Sold as a numbered art piece with certificate of cultivation. Extremely limited.</p>
     </div>
     <div class="merch-item">
       <div style="font-size:36px; margin-bottom:16px; color:var(--agape-teal);">&#8734;</div>
-      <h4>TETRAD EP &mdash; Physical</h4>
+      <h3>TETRAD EP &mdash; Physical</h3>
       <p>Custom packaging: a four-panel fold-out, each panel displaying one face. Inner sleeve grown from seed paper &mdash; plant it after listening. USB drive embedded in mycelium casing contains lossless audio + stems.</p>
     </div>
     <div class="merch-item">
       <div style="font-size:36px; margin-bottom:16px; color:var(--discern-white);">&#8942;</div>
-      <h4>Observation Notebook</h4>
+      <h3>Observation Notebook</h3>
       <p>Grid-ruled pages with Discernment face watermark. Measurement markings on every page edge. For the scientist-fan. Data is beautiful.</p>
     </div>
   </div>
@@ -1219,14 +1319,17 @@
   </div>
 </section>
 
+</main>
+
 <!-- FOOTER -->
-<div id="footer">
+<footer id="footer">
   <svg viewBox="0 0 200 40" width="120" height="24" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px;">
     <text x="100" y="24" text-anchor="middle" font-family="Space Mono, monospace" font-size="18" font-weight="700" fill="#A39E94" letter-spacing="0.2em">MR. E</text>
   </svg>
   <p>BIOFORM &bull; Evolutionary Electronics &bull; The Tetrad</p>
   <p style="margin-top:8px;">Musical Identity Package &mdash; Elliot Roth &mdash; 2026</p>
-</div>
+  <p class="photo-credits">Photo credits: Modular synthesizer by <a href="https://commons.wikimedia.org/wiki/File:Analog_Test_Array_modular_synth_by_sduck409.jpg">Stephen Drake</a>, via Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>. Turntables and mixer by <a href="https://commons.wikimedia.org/wiki/File:Turntables_and_mixer.jpg">Baskoner</a>, via Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>. Gold saxophone: Photo by Tom Oates, <a href="https://commons.wikimedia.org/wiki/File:Conn6M1.JPG">Conn6M1.JPG</a>, via Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>. Stage photo via <a href="https://www.pexels.com/photo/vibrant-nighttime-music-festival-with-led-lights-30169356/">Pexels</a>. Images resized and converted.</p>
+</footer>
 
 <!-- DECK: the mask is the preset selector -->
 <div id="deck" role="group" aria-label="Music deck">
@@ -1836,16 +1939,20 @@ $: n("0 ~ 4 ~ ~ 2 ~ 7").scale("F4:minor")
   fadeBackdrop();
 
   // ── INTERSECTION OBSERVER FOR SECTIONS ──
-  // Scrolling into a section turns the mask to that section's face.
+  // Reveal as soon as any part of a section enters the viewport. A 0.3
+  // threshold never fires for tall sections on a short phone screen.
+  // Face changes still wait until the section fills more of the view,
+  // or until a tall section occupies most of the viewport.
   const sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        const face = entry.target.dataset.face;
-        if (face) setFace(face);
-      }
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('visible');
+      const face = entry.target.dataset.face;
+      const fillsView = entry.intersectionRatio >= 0.3
+        || entry.intersectionRect.height >= window.innerHeight * 0.45;
+      if (face && fillsView) setFace(face);
     });
-  }, { threshold: 0.3 });
+  }, { threshold: [0, 0.15, 0.3] });
 
   sections.forEach(s => sectionObserver.observe(s));
 
