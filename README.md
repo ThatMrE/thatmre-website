@@ -12,6 +12,7 @@ The site is one static page (`index.html`), published by Netlify from the reposi
 - **The code is the backdrop.** The pattern's code sits behind the page. While it plays, each note lights up the piece of code it came from, and the canvas draws a piano roll of the same pattern. **Code** in the deck brings the code to the front. **Strudel** opens the pattern in the Strudel editor.
 - **Presets** live in the `presets` object in the script at the bottom of `index.html`. Edit the code strings there.
 - **Handsy** has its own section that links to the instrument at https://handsy-music.netlify.app.
+- **Photography** in `assets/` is licensed stock and archival imagery used as atmosphere. It does not depict Mr. E's own shows, gear, or persona. CC BY credits are in the footer. Social cards use `assets/og.jpg` (1200×630).
 
 Sound starts only after a visitor presses Play. Drum samples are fetched from the `tidalcycles/dirt-samples` repository on GitHub at that point; synth sounds need no network.
 
