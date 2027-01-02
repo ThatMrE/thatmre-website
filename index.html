@@ -1939,16 +1939,20 @@ $: n("0 ~ 4 ~ ~ 2 ~ 7").scale("F4:minor")
   fadeBackdrop();
 
   // ── INTERSECTION OBSERVER FOR SECTIONS ──
-  // Scrolling into a section turns the mask to that section's face.
+  // Reveal as soon as any part of a section enters the viewport. A 0.3
+  // threshold never fires for tall sections on a short phone screen.
+  // Face changes still wait until the section fills more of the view,
+  // or until a tall section occupies most of the viewport.
   const sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        const face = entry.target.dataset.face;
-        if (face) setFace(face);
-      }
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('visible');
+      const face = entry.target.dataset.face;
+      const fillsView = entry.intersectionRatio >= 0.3
+        || entry.intersectionRect.height >= window.innerHeight * 0.45;
+      if (face && fillsView) setFace(face);
     });
-  }, { threshold: 0.3 });
+  }, { threshold: [0, 0.15, 0.3] });
 
   sections.forEach(s => sectionObserver.observe(s));
 
