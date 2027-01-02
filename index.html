@@ -731,9 +731,10 @@
     display: block;
     width: 100%;
     height: auto;
-    max-height: 380px;
-    object-fit: cover;
+    max-height: 420px;
+    object-fit: contain;
     object-position: center;
+    background: #050507;
   }
   .section-photo figcaption {
     padding: 10px 14px 12px;
@@ -745,7 +746,7 @@
   }
   @media (max-width: 800px) {
     #footer { padding: 64px 24px; }
-    .section-photo img { max-height: 240px; }
+    .section-photo img { max-height: 260px; }
     .track {
       grid-template-columns: 36px 1fr;
       gap: 12px;
